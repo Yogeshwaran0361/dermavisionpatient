@@ -32,21 +32,12 @@ export const Register: React.FC = () => {
   const isTa = currentLang === 'ta';
   const isHi = currentLang === 'hi';
 
-  // Wizard Step: 1 = Personal Info, 2 = Email Verification, 3 = Password Creation
-  const [step, setStep] = useState<1 | 2 | 3>(1);
-  const [emailVerifiedForRegistration, setEmailVerifiedForRegistration] = useState(false);
+  // Wizard Step: 1 = Personal Info, 2 = Password Creation
+  const [step, setStep] = useState<1 | 2>(1);
 
   useEffect(() => {
     console.log('[REGISTRATION WIZARD STEP CHANGE] Current Step is now:', step);
   }, [step]);
-
-  // Protect Step 3 (Create Password Page): Block direct access unless OTP is verified
-  useEffect(() => {
-    if (step === 3 && !emailVerifiedForRegistration) {
-      console.log('[REGISTRATION] Blocked direct access to Create Password page. Redirecting to OTP Verification...');
-      setStep(2);
-    }
-  }, [step, emailVerifiedForRegistration]);
 
   // Step 1 Form Data
   const [fullName, setFullName] = useState('');
@@ -232,7 +223,7 @@ export const Register: React.FC = () => {
     console.log('[REGISTRATION] Pending registration saved');
     console.log('[REGISTRATION] Sending OTP to:', cleanEmail);
 
-    // 2. Save Pending Registration Data & Navigate Directly to Create Password Page
+    // Save Step 1 Data & Advance directly to Step 2 (Create Password)
     const pendingInfo = {
       fullName: fullName.trim(),
       age: age.trim(),
@@ -242,7 +233,7 @@ export const Register: React.FC = () => {
       isGoogleAccount
     };
     sessionStorage.setItem('pending_registration_data', JSON.stringify(pendingInfo));
-    navigate('/create-password', { replace: true });
+    setStep(2);
   };
 
   // Step 2: Send Secure 6-Digit Email OTP (Resend Handler)
@@ -573,103 +564,28 @@ export const Register: React.FC = () => {
                 disabled={loading}
                 className="mt-2 w-full py-3.5 rounded-xl bg-gradient-to-r from-sky-500 to-teal-500 hover:from-sky-600 hover:to-teal-600 text-white font-bold text-xs flex items-center justify-center gap-2 cursor-pointer transition-all disabled:opacity-50 shadow-lg shadow-sky-500/20"
               >
-                <span>CONTINUE TO OTP VERIFICATION</span>
+                <span>CONTINUE TO CREATE PASSWORD</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
             </div>
           )}
 
-          {/* STEP 2: EMAIL OTP VERIFICATION */}
+          {/* STEP 2: STRONG PASSWORD CREATION */}
           {step === 2 && (
-            <div className="flex flex-col gap-4 text-center">
-              <div className="border-b border-slate-800 pb-3 text-left">
-                <h3 className="text-sm font-bold text-white">2. Email Ownership Verification</h3>
-                <p className="text-xs text-slate-400">Verify your email address before setting up your account password</p>
-              </div>
-
-              <div className="flex flex-col items-center gap-4 py-2">
-                <div className="p-3.5 rounded-2xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">
-                  <MailCheck className="w-7 h-7" />
-                </div>
-                
-                <div className="bg-slate-950 p-4 rounded-2xl border border-slate-800 text-xs text-slate-300 leading-relaxed text-left w-full flex flex-col gap-2">
-                  <div className="flex items-center justify-between">
-                    <p className="font-bold text-white">Verification Code Sent!</p>
-                    <div className="flex items-center gap-1.5 text-[11px] font-mono font-bold text-sky-400 bg-sky-500/10 px-2.5 py-1 rounded-full border border-sky-500/30">
-                      <Clock className="w-3.5 h-3.5" />
-                      <span>Expires in {formatTime(expirySeconds)}</span>
-                    </div>
-                  </div>
-                  <p>A 6-digit security verification code has been dispatched to <strong>{email}</strong>. Enter the code below to confirm email ownership.</p>
-                </div>
-
-                {/* 6-Digit Code Input Form (6 Small Boxes) */}
-                <form onSubmit={handleVerifyOtp} className="w-full flex flex-col gap-4 items-center">
-                  <label className="text-xs font-bold text-slate-300 text-left w-full">Enter 6-Digit Verification Code</label>
-                  
-                  {/* 6 Small Digit Boxes */}
-                  <div className="flex gap-2.5 justify-center w-full my-1">
-                    {otpDigits.map((digit, index) => (
-                      <input
-                        key={index}
-                        ref={(el) => { otpInputRefs.current[index] = el; }}
-                        type="text"
-                        inputMode="numeric"
-                        maxLength={1}
-                        value={digit}
-                        onChange={(e) => handleDigitChange(index, e.target.value)}
-                        onKeyDown={(e) => handleDigitKeyDown(index, e)}
-                        onPaste={handleDigitPaste}
-                        className={`w-11 h-14 rounded-2xl bg-slate-950 border text-center text-xl font-bold font-mono outline-none transition-all ${
-                          digit
-                            ? 'border-emerald-500 text-emerald-400 shadow-lg shadow-emerald-500/20'
-                            : 'border-slate-800 text-white focus:border-sky-500 focus:shadow-lg focus:shadow-sky-500/20'
-                        }`}
-                        required
-                      />
-                    ))}
-                  </div>
-
-                  <button
-                    type="submit"
-                    disabled={loading || otpDigits.join('').length !== 6 || expirySeconds <= 0}
-                    className="w-full py-3.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-600 hover:to-teal-600 text-white font-bold text-xs shadow-lg shadow-emerald-500/20 cursor-pointer transition-all disabled:opacity-50"
-                  >
-                    {loading ? 'Verifying...' : 'VERIFY CODE & PROCEED TO PASSWORD'}
-                  </button>
-                </form>
-
-                  {/* Resend Cooldown Button */}
-                  <div className="flex items-center justify-between w-full pt-2">
-                    <button
-                      type="button"
-                      onClick={() => setStep(1)}
-                      className="text-xs text-slate-400 hover:text-white flex items-center gap-1"
-                    >
-                      <ArrowLeft className="w-3.5 h-3.5" />
-                      <span>Back to Step 1</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={handleSendEmailOtp}
-                      disabled={loading || cooldownSeconds > 0}
-                      className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 disabled:opacity-50 text-slate-300 text-xs font-bold flex items-center gap-1.5 cursor-pointer"
-                    >
-                      <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-                      <span>{cooldownSeconds > 0 ? `Resend Code (${cooldownSeconds}s)` : 'Resend Code'}</span>
-                    </button>
-                  </div>
-                </div>
-            </div>
-          )}
-
-          {/* STEP 3: STRONG PASSWORD CREATION */}
-          {step === 3 && (
             <form onSubmit={handleFinalSubmit} className="flex flex-col gap-4">
-              <div className="border-b border-slate-800 pb-3">
-                <h3 className="text-sm font-bold text-white">3. Create Strong Account Password</h3>
-                <p className="text-xs text-slate-400">Set a high-security password for your patient portal</p>
+              <div className="border-b border-slate-800 pb-3 flex items-center justify-between">
+                <div>
+                  <h3 className="text-sm font-bold text-white">2. Create Strong Account Password</h3>
+                  <p className="text-xs text-slate-400">Set a high-security password for your patient portal</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setStep(1)}
+                  className="text-xs text-slate-400 hover:text-white flex items-center gap-1 bg-slate-900 px-3 py-1.5 rounded-lg border border-slate-800"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <span>Back</span>
+                </button>
               </div>
 
               {/* Password */}
