@@ -88,23 +88,23 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
             setUserProfile(profile);
             setUserMode('AUTHENTICATED');
           } else {
-            // IN-PROGRESS / UNCOMPLETED REGISTRATION — DO NOT GRANT AUTHENTICATED MODE!
-            console.log('[AUTH] User registration in-progress. Firestore profile deferred until Step 3 Password Creation.');
+            // UNCOMPLETED REGISTRATION — REMAIN UNAUTHENTICATED!
+            console.log('[AUTH] User registration in-progress. Firestore profile missing or uncompleted.');
             setUser(currentUser);
             setUserProfile(null);
-            setUserMode((prev) => (prev === 'DEMO_MODE' ? 'DEMO_MODE' : 'UNAUTHENTICATED'));
+            setUserMode('UNAUTHENTICATED');
           }
         } catch (err) {
           console.warn('[AUTH] Profile check error:', err);
           await signOut(auth);
           setUser(null);
           setUserProfile(null);
-          setUserMode((prev) => (prev === 'DEMO_MODE' ? 'DEMO_MODE' : 'UNAUTHENTICATED'));
+          setUserMode('UNAUTHENTICATED');
         }
       } else {
         setUser(null);
         setUserProfile(null);
-        setUserMode((prev) => (prev === 'DEMO_MODE' ? 'DEMO_MODE' : 'UNAUTHENTICATED'));
+        setUserMode('UNAUTHENTICATED');
       }
       setLoading(false);
     });

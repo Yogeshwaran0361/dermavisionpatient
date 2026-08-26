@@ -111,23 +111,15 @@ const ProtectedRoute: React.FC<{ children: React.ReactNode; allowDemo?: boolean 
   return <>{children}</>;
 };
 
-// Demo Mode Route Handler
+// Demo Mode Route Redirects to Sign In
 const DemoRouteHandler: React.FC = () => {
-  const navigate = useNavigate();
-  const { enterDemoMode } = useAuth();
-
-  useEffect(() => {
-    enterDemoMode();
-    navigate('/scanner', { replace: true });
-  }, [enterDemoMode, navigate]);
-
-  return null;
+  return <Navigate to="/signin" replace />;
 };
 
-// Root Landing Route Evaluator (Renders Home for registered patients & demo users)
+// Root Landing Route Evaluator (Requires verified Firebase authentication)
 const RootLandingHandler: React.FC = () => {
   const { userMode, loginOtpVerified } = useAuth();
-  if ((userMode === 'AUTHENTICATED' && loginOtpVerified) || userMode === 'DEMO_MODE') {
+  if (userMode === 'AUTHENTICATED' && loginOtpVerified) {
     return <Home />;
   }
   return <Navigate to="/signin" replace />;
