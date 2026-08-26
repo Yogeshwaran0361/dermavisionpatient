@@ -549,18 +549,31 @@ REPORT KNOWLEDGE ENTRY: ${localizedInfo.name}
 
     <div class="disclaimer">
       <strong>${disclaimerLabel}</strong> ${disclaimerText}
-    </div>
-  </body>
-</html>`;
+      <div style="margin-top:20px; text-align:center;" class="no-print">
+        <button onclick="window.print()" style="padding:10px 20px; background:#0284c7; color:#fff; font-weight:bold; border:none; border-radius:8px; cursor:pointer; font-size:13px;">
+          📥 Save / Print as PDF
+        </button>
+      </div>
 
-    const reportFilename = `${displayNameInReport.replace(/[^a-zA-Z0-9]/g, '_')}_Report.html`;
-    const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8;' });
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(blob);
-    link.download = reportFilename;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+      <script>
+        window.onload = function() {
+          setTimeout(function() {
+            window.print();
+          }, 400);
+        };
+      </script>
+    </body>
+  </html>`;
+
+    const pdfTitle = `DermaVision_${displayNameInReport.replace(/[^a-zA-Z0-9]/g, '_')}_Clinical_Report`;
+    const printWindow = window.open('', '_blank');
+    if (printWindow) {
+      printWindow.document.open();
+      printWindow.document.write(htmlContent.replace('<title>', `<title>${pdfTitle}`));
+      printWindow.document.close();
+    } else {
+      alert('Please allow popups to save/download your PDF clinical report.');
+    }
   };
 
   const handleToggleReportVoice = () => {
