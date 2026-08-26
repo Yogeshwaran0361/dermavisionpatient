@@ -26,19 +26,16 @@ export const CreatePassword: React.FC = () => {
 
   useEffect(() => {
     try {
-      const isVerified = sessionStorage.getItem('email_verified_for_registration') === 'true';
       const storedDataStr = sessionStorage.getItem('pending_registration_data');
-      
-      if (!isVerified || !storedDataStr) {
-        console.warn('[REGISTRATION] Blocked direct access to Create Password page. Redirecting to OTP Verification...');
-        navigate('/otp-verification', { replace: true });
+      if (!storedDataStr) {
+        navigate('/register', { replace: true });
         return;
       }
 
       const parsed = JSON.parse(storedDataStr);
       setPendingData(parsed);
     } catch (e) {
-      navigate('/otp-verification', { replace: true });
+      navigate('/register', { replace: true });
     }
   }, [navigate]);
 

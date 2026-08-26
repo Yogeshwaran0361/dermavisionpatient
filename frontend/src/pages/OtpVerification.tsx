@@ -7,37 +7,13 @@ import { Shield, MailCheck, AlertCircle, CheckCircle2, Clock, RefreshCw, ArrowLe
 
 export const OtpVerification: React.FC = () => {
   const navigate = useNavigate();
-  const { currentLang } = useLanguage();
-
-  const [pendingData, setPendingData] = useState<any>(null);
-  const [email, setEmail] = useState('');
-  const [fullName, setFullName] = useState('');
-
-  const [otpDigits, setOtpDigits] = useState<string[]>(['', '', '', '', '', '']);
-  const otpInputRefs = useRef<(HTMLInputElement | null)[]>([]);
-  const [loading, setLoading] = useState(false);
-  const [errorMessage, setErrorMessage] = useState('');
-  const [successMessage, setSuccessMessage] = useState('');
-
-  const [cooldownSeconds, setCooldownSeconds] = useState(0);
-  const [expirySeconds, setExpirySeconds] = useState(300); // 5 minutes
 
   useEffect(() => {
-    try {
-      const storedDataStr = sessionStorage.getItem('pending_registration_data');
-      if (!storedDataStr) {
-        console.warn('[REGISTRATION] No pending registration data found. Redirecting to /signup');
-        navigate('/signup', { replace: true });
-        return;
-      }
-      const parsed = JSON.parse(storedDataStr);
-      setPendingData(parsed);
-      setEmail(parsed.email || '');
-      setFullName(parsed.fullName || '');
+    navigate('/create-password', { replace: true });
+  }, [navigate]);
 
-      console.log('[REGISTRATION] OTP page opened');
-      console.log('[REGISTRATION] Sending OTP to:', parsed.email);
-    } catch (e) {
+  return null;
+};
       navigate('/signup', { replace: true });
     }
   }, [navigate]);

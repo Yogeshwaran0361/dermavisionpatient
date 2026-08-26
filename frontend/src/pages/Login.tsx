@@ -191,18 +191,11 @@ export const Login: React.FC = () => {
 
     setLoading(true);
     try {
-      // 1. Authenticate Email + Password with Firebase Auth
+      // Authenticate Email + Password with Firebase Auth
       await login(cleanEmail, password);
       clearFailedAttempts(cleanEmail);
-      setLoginOtpVerified(false);
-
-      // 2. Dispatch Login OTP Email & Transition to OTP Verification Step
-      const otpRes = await sendLoginOtpEmail(cleanEmail);
-      if (otpRes.success) {
-        setCooldownSeconds(otpRes.cooldownSeconds || 60);
-      }
-      setExpirySeconds(300);
-      setLoginStep(2);
+      setLoginOtpVerified(true);
+      navigate('/scanner', { replace: true });
     } catch (err: any) {
       console.error('[SIGN IN ERROR]', err);
       recordFailedAttempt(cleanEmail);

@@ -232,7 +232,7 @@ export const Register: React.FC = () => {
     console.log('[REGISTRATION] Pending registration saved');
     console.log('[REGISTRATION] Sending OTP to:', cleanEmail);
 
-    // 2. Save Pending Registration Data
+    // 2. Save Pending Registration Data & Navigate Directly to Create Password Page
     const pendingInfo = {
       fullName: fullName.trim(),
       age: age.trim(),
@@ -242,19 +242,7 @@ export const Register: React.FC = () => {
       isGoogleAccount
     };
     sessionStorage.setItem('pending_registration_data', JSON.stringify(pendingInfo));
-    sessionStorage.removeItem('email_verified_for_registration');
-
-    // 3. Dispatch 6-Digit OTP Code & Navigate to Dedicated OTP Verification Route
-    setLoading(true);
-    try {
-      await sendOtpEmail(cleanEmail, fullName.trim());
-    } catch (err) {
-      console.warn('[OTP DISPATCH NOTICE]', err);
-    } finally {
-      setLoading(false);
-      console.log('[REGISTRATION] OTP page opened');
-      navigate('/otp-verification', { replace: true });
-    }
+    navigate('/create-password', { replace: true });
   };
 
   // Step 2: Send Secure 6-Digit Email OTP (Resend Handler)
