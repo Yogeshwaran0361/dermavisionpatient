@@ -331,11 +331,11 @@ export const Register: React.FC = () => {
             {isTa ? 'நோயாளி கணக்கை உருவாக்கவும்' : isHi ? 'रोगी खाता बनाएं' : 'Create your patient account'}
           </h1>
           <p className="text-xs text-slate-400 mt-1">
-            {isTa ? `படி ${step} / 3 — பாதுகாப்பான நோயாளி பதிவு` : isHi ? `चरण ${step} का 3 — सुरक्षित रोगी ऑनबोर्डिंग` : `Step ${step} of 3 — Secure Patient Onboarding`}
+            {isTa ? `படி ${step} / 2 — பாதுகாப்பான நோயாளி பதிவு` : isHi ? `चरण ${step} का 2 — सुरक्षित रोगी ऑनबोर्डिंग` : `Step ${step} of 2 — Secure Patient Onboarding`}
           </p>
         </div>
 
-        {/* Multi-Step Indicator Bar */}
+        {/* Multi-Step Indicator Bar (Exactly 2 Steps) */}
         <div className="flex items-center justify-between mb-6 px-4">
           <div className={`flex items-center gap-2 text-xs font-bold ${step >= 1 ? 'text-sky-400' : 'text-slate-600'}`}>
             <span className={`w-6 h-6 rounded-full flex items-center justify-center text-xs ${step >= 1 ? 'bg-sky-500 text-white' : 'bg-slate-800 text-slate-500'}`}>1</span>
@@ -344,11 +344,6 @@ export const Register: React.FC = () => {
           <div className={`h-0.5 flex-1 mx-3 ${step >= 2 ? 'bg-sky-500' : 'bg-slate-800'}`} />
           <div className={`flex items-center gap-2 text-xs font-bold ${step >= 2 ? 'text-sky-400' : 'text-slate-600'}`}>
             <span className={`w-6 h-6 rounded-full flex items-center justify-center text-xs ${step >= 2 ? 'bg-sky-500 text-white' : 'bg-slate-800 text-slate-500'}`}>2</span>
-            <span>OTP Verification</span>
-          </div>
-          <div className={`h-0.5 flex-1 mx-3 ${step >= 3 ? 'bg-sky-500' : 'bg-slate-800'}`} />
-          <div className={`flex items-center gap-2 text-xs font-bold ${step >= 3 ? 'text-sky-400' : 'text-slate-600'}`}>
-            <span className={`w-6 h-6 rounded-full flex items-center justify-center text-xs ${step >= 3 ? 'bg-sky-500 text-white' : 'bg-slate-800 text-slate-500'}`}>3</span>
             <span>Password</span>
           </div>
         </div>
