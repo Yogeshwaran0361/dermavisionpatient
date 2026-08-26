@@ -268,12 +268,15 @@ export const Login: React.FC = () => {
       const res = await signInGoogle();
       if (res.notRegistered) {
         const notRegMsg = isTa
-          ? '❌ பதிவு செய்யப்படாத மின்னஞ்சல்: முதலில் புதிய கணக்கை உருவாக்கி, பின்னர் உள்நுழையவும்.'
+          ? '❌ பதிவு செய்யப்படாத மின்னஞ்சல்: புதிய கணக்கு உருவாக்கத்திற்கு செல்கிறது...'
           : isHi
-          ? '❌ अपंजीकृत ईमेल: कृपया पहले नया खाता बनाएं, फिर साइन इन करें।'
-          : 'Account not found. Please create your DermaVision account first.';
+          ? '❌ अपंजीकृत ईमेल: नया खाता बनाने वाले पृष्ठ पर जा रहे हैं...'
+          : 'Google account not registered in DermaVision. Redirecting to Create Account...';
         setErrorMessage(notRegMsg);
         setUnregisteredEmail(res.user?.email || 'Your Google Account');
+        setTimeout(() => {
+          navigate('/register', { state: { registeredEmail: res.user?.email } });
+        }, 1500);
       } else if (res.user && res.user.email) {
         const googleEmail = res.user.email.trim().toLowerCase();
         setEmail(googleEmail);
