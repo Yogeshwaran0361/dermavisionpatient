@@ -109,7 +109,7 @@ const DemoRouteHandler: React.FC = () => {
 // Root Landing Route Evaluator (Requires verified Firebase authentication)
 const RootLandingHandler: React.FC = () => {
   const { userMode, loginOtpVerified } = useAuth();
-  if (userMode === 'AUTHENTICATED' && loginOtpVerified) {
+  if ((userMode === 'AUTHENTICATED' && loginOtpVerified) || userMode === 'DEMO_MODE') {
     return <Home />;
   }
   return <Navigate to="/signin" replace />;

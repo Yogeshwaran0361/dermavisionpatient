@@ -16,7 +16,7 @@ import {
   signInWithGoogle as apiSignInGoogle
 } from '../services/firebase';
 
-export type UserMode = 'AUTHENTICATED' | 'UNAUTHENTICATED';
+export type UserMode = 'AUTHENTICATED' | 'UNAUTHENTICATED' | 'DEMO_MODE';
 
 interface AuthContextType {
   user: FirebaseUser | null;
@@ -209,8 +209,25 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const enterDemoMode = () => {
-    console.log('[AUTH DEMO DISABLED] Real Firebase Authentication Enforced');
-    setUserMode('UNAUTHENTICATED');
+    setUser({
+      uid: 'demo_guest_visitor',
+      email: 'guest.demo@dermavision.ai',
+      displayName: 'Demo Guest Visitor',
+      emailVerified: true
+    } as any);
+    setUserProfile({
+      uid: 'demo_guest_visitor',
+      name: 'Demo Guest Visitor',
+      email: 'guest.demo@dermavision.ai',
+      role: 'patient',
+      profileCompleted: true,
+      age: 25,
+      gender: 'Other',
+      preferredLanguage: 'en',
+      authProvider: 'demo'
+    } as any);
+    setUserMode('DEMO_MODE');
+    setLoginOtpVerified(true);
   };
 
   const exitDemoMode = () => {
