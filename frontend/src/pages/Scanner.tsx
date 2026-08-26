@@ -316,7 +316,7 @@ export const Scanner: React.FC<ScannerProps> = ({ onPredictionComplete }) => {
             </div>
             <div className="flex flex-col gap-0.5">
               <h3 className="text-xs font-bold text-amber-300">
-                {userMode === 'DEMO_MODE' ? t.scanner.demoNoticeTitle : t.scanner.loginRequired}
+                {t.scanner.loginRequired}
               </h3>
               <p className="text-[11px] text-slate-300">
                 {t.scanner.demoNoticeDesc}

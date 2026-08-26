@@ -312,7 +312,7 @@ REPORT KNOWLEDGE ENTRY: ${localizedInfo.name}
       const cId = await requestDoctorConsultation(
         user.uid,
         userProfile?.name || user.displayName || 'Patient',
-        user.email || 'patient@dermavision.ai',
+        user.email || '',
         predictionData,
         symptomsInput,
         canonicalResult.imageUrl || undefined,

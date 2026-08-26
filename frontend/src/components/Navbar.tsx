@@ -111,16 +111,7 @@ export const Navbar: React.FC = () => {
         {/* Right Actions & Global Language Selector */}
         <div className="flex items-center gap-3">
           
-          {userMode === 'DEMO_MODE' && (
-            <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-400 text-[11px] font-bold">
-              <Eye className="w-3.5 h-3.5" />
-              <span>{t.nav.demoBadge}</span>
-            </div>
-          )}
-
           <LanguageSelector />
-
-
 
           {userMode === 'AUTHENTICATED' && user ? (
             <div className="flex items-center gap-2">
@@ -145,17 +136,6 @@ export const Navbar: React.FC = () => {
                 <LogOut className="w-4 h-4" />
               </button>
             </div>
-          ) : userMode === 'DEMO_MODE' ? (
-            <button
-              onClick={() => {
-                exitDemoMode();
-                navigate('/signin');
-              }}
-              className="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-400 via-amber-500 to-amber-600 hover:from-amber-500 hover:to-amber-700 text-slate-950 text-xs font-black shadow-[0_0_20px_rgba(245,158,11,0.45)] flex items-center gap-2 cursor-pointer transition-all hover:scale-105"
-            >
-              <LogOut className="w-4 h-4 stroke-[2.5]" />
-              <span>EXIT DEMO MODE</span>
-            </button>
           ) : (
             <div className="flex items-center gap-2">
               <Link

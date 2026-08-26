@@ -16,7 +16,7 @@ import {
   signInWithGoogle as apiSignInGoogle
 } from '../services/firebase';
 
-export type UserMode = 'AUTHENTICATED' | 'UNAUTHENTICATED' | 'DEMO_MODE';
+export type UserMode = 'AUTHENTICATED' | 'UNAUTHENTICATED';
 
 interface AuthContextType {
   user: FirebaseUser | null;
@@ -44,6 +44,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const [user, setUser] = useState<FirebaseUser | null>(null);
   const [userProfile, setUserProfile] = useState<UserProfileData | null>(null);
   const [userMode, setUserMode] = useState<UserMode>('UNAUTHENTICATED');
+
+  // Purge any stale demo authentication keys from localStorage
+  useEffect(() => {
+    try {
+      localStorage.removeItem('dermavision_user_mode');
+    } catch (e) {}
+  }, []);
   const [loginOtpVerified, setLoginOtpVerifiedState] = useState<boolean>(() => {
     try {
       return sessionStorage.getItem('dermavision_login_otp_verified') === 'true';
@@ -177,7 +184,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       } else {
         setUser(null);
         setUserProfile(null);
-        setUserMode((prev) => (prev === 'DEMO_MODE' ? 'DEMO_MODE' : 'UNAUTHENTICATED'));
+        setUserMode('UNAUTHENTICATED');
       }
       return res;
     } catch (err: any) {
@@ -204,28 +211,8 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const enterDemoMode = () => {
-    setUser({
-      uid: 'demo_visitor_id',
-      email: 'demo@dermavision.ai',
-      displayName: 'Demo Visitor',
-      emailVerified: true
-    } as any);
-    setUserProfile({
-      uid: 'demo_visitor_id',
-      name: 'Demo Visitor',
-      email: 'demo@dermavision.ai',
-      role: 'patient',
-      profileCompleted: true,
-      age: 30,
-      gender: 'other',
-      preferredLanguage: 'en',
-      authProvider: 'demo'
-    } as any);
-    setUserMode('DEMO_MODE');
-    setLoginOtpVerified(true);
-    try {
-      localStorage.setItem('dermavision_user_mode', 'DEMO_MODE');
-    } catch (e) {}
+    console.log('[AUTH DEMO DISABLED] Real Firebase Authentication Enforced');
+    setUserMode('UNAUTHENTICATED');
   };
 
   const exitDemoMode = () => {

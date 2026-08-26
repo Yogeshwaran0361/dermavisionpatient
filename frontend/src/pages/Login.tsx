@@ -10,7 +10,7 @@ import { sendLoginOtpEmail, verifyLoginOtpCode } from '../services/otpService';
 export const Login: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { user, userMode, login, signInGoogle, enterDemoMode, loginOtpVerified, setLoginOtpVerified, logout } = useAuth();
+  const { user, userMode, login, signInGoogle, loginOtpVerified, setLoginOtpVerified, logout } = useAuth();
   const { currentLang } = useLanguage();
 
   const isCheckingGoogleRef = React.useRef(false);
@@ -463,21 +463,6 @@ export const Login: React.FC = () => {
                 </svg>
                 <span>{googleBtnText}</span>
               </button>
-
-              {/* Golden Flash Try Demo Mode Button */}
-              <div className="pt-1">
-                <button
-                  type="button"
-                  onClick={() => {
-                    enterDemoMode();
-                    navigate('/scanner');
-                  }}
-                  className="w-full py-3 rounded-2xl bg-gradient-to-r from-amber-400 via-amber-500 to-amber-600 hover:from-amber-500 hover:to-amber-700 text-slate-950 text-xs font-black shadow-[0_0_25px_rgba(245,158,11,0.55)] flex items-center justify-center gap-2 cursor-pointer transition-all hover:scale-[1.02] border border-amber-300/40 uppercase tracking-wider"
-                >
-                  <Sparkles className="w-4 h-4 fill-slate-950 stroke-slate-950" />
-                  <span>⚡ TRY DEMO MODE</span>
-                </button>
-              </div>
 
               {/* Footer Create Account Link */}
               <div className="pt-2 text-center border-t border-slate-800/80 flex flex-col gap-2">

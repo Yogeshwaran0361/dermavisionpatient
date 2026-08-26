@@ -18,14 +18,17 @@ import {
 
 export const Home: React.FC = () => {
   const navigate = useNavigate();
-  const { user, userProfile, userMode, enterDemoMode } = useAuth();
+  const { user, userProfile, userMode } = useAuth();
   const { currentLang } = useLanguage();
 
   const userName = userProfile?.name || user?.displayName || user?.email?.split('@')[0] || 'User';
 
   const handleDemoClick = () => {
-    enterDemoMode();
-    navigate('/scanner');
+    if (userMode === 'AUTHENTICATED' && user) {
+      navigate('/scanner');
+    } else {
+      navigate('/signin');
+    }
   };
 
   const isTa = currentLang === 'ta';

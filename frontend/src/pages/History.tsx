@@ -176,7 +176,7 @@ export const History: React.FC = () => {
       const cId = await requestDoctorConsultation(
         user.uid,
         userProfile?.name || user.displayName || 'Patient',
-        user.email || 'patient@dermavision.ai',
+        user.email || '',
         predData,
         `Shared scan report for ${scan.displayTitle}`,
         scan.imageUrl,
@@ -187,7 +187,7 @@ export const History: React.FC = () => {
         id: cId,
         patientId: user.uid,
         patientName: userProfile?.name || user.displayName || 'Patient',
-        patientEmail: user.email || 'patient@dermavision.ai',
+        patientEmail: user.email || '',
         doctorId: 'Awaiting_Doctor',
         doctorName: 'Awaiting Doctor Acceptance (Waiting List)',
         diseaseName: scan.displayTitle,

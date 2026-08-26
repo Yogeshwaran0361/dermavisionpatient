@@ -98,16 +98,6 @@ const ProtectedRoute: React.FC<{ children: React.ReactNode; allowDemo?: boolean 
     return <Navigate to="/signup" replace />;
   }
 
-  // Handle Demo Mode Visitors attempting to access restricted features
-  if (userMode === 'DEMO_MODE' && !allowDemo) {
-    return (
-      <>
-        <DemoRestrictionModal isOpen={true} onClose={() => setShowDemoModal(false)} />
-        <Navigate to="/home" replace />
-      </>
-    );
-  }
-
   return <>{children}</>;
 };
 
