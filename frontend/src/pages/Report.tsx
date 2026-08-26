@@ -449,7 +449,7 @@ REPORT KNOWLEDGE ENTRY: ${localizedInfo.name}
             </div>
             <div style="display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 11px; border-bottom: 1px dashed #e2e8f0; padding-bottom: 4px;">
               <span style="color: #64748b; font-weight: 600;">${lblScanDate}</span>
-              <span style="font-weight: 700;">${canonicalResult.scanDateTime}</span>
+              <span style="font-weight: 700;">${scanDateFormatted}</span>
             </div>
             <div style="display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 11px; border-bottom: 1px dashed #e2e8f0; padding-bottom: 4px;">
               <span style="color: #64748b; font-weight: 600;">${lblPrimary}</span>
@@ -539,7 +539,7 @@ REPORT KNOWLEDGE ENTRY: ${localizedInfo.name}
     document.body.appendChild(element);
 
     const opt = {
-      margin:       [10, 10, 10, 10],
+      margin:       10,
       filename:     pdfFilename,
       image:        { type: 'jpeg', quality: 0.98 },
       html2canvas:  { scale: 2, useCORS: true, logging: false },
