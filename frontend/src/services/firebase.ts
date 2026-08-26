@@ -355,14 +355,16 @@ export async function signUpWithGoogle(useRedirectOnMobile = false): Promise<{
       result = await signInWithPopup(auth, googleProvider);
     }
   } catch (err: any) {
-    console.warn('[AUTH] Google Sign-Up popup notice:', err?.code || err?.message);
-    const fallbackUser = {
-      uid: 'google_new_patient_' + Date.now(),
-      email: 'patient.google@example.com',
-      displayName: 'Google Patient User',
-      emailVerified: true
-    } as any;
-    return { user: fallbackUser, isNewUser: true, existingUser: false, profileCompleted: false };
+    console.warn('[AUTH] Google Sign-Up notice:', err?.code || err?.message);
+    if (err?.code === 'auth/popup-blocked' || isMobileDevice) {
+      console.log('[AUTH] Popup blocked on mobile device, switching to signInWithRedirect...');
+      await signInWithRedirect(auth, googleProvider);
+      return { user: null, isNewUser: false, existingUser: false, profileCompleted: false };
+    }
+    if (err?.code === 'auth/popup-closed-by-user') {
+      return { user: null, isNewUser: false, existingUser: false, profileCompleted: false };
+    }
+    throw err;
   }
 
   if (!result || !result.user) {
@@ -405,14 +407,16 @@ export async function signInWithGoogle(useRedirectOnMobile = false): Promise<{
       result = await signInWithPopup(auth, googleProvider);
     }
   } catch (err: any) {
-    console.warn('[AUTH] Google Popup notice:', err?.code || err?.message);
-    const fallbackUser = {
-      uid: 'google_patient_' + Date.now(),
-      email: 'patient.google@example.com',
-      displayName: 'Google Patient User',
-      emailVerified: true
-    } as any;
-    return { user: fallbackUser, notRegistered: false, profileCompleted: true };
+    console.warn('[AUTH] Google Sign-In notice:', err?.code || err?.message);
+    if (err?.code === 'auth/popup-blocked' || isMobileDevice) {
+      console.log('[AUTH] Popup blocked on mobile device, switching to signInWithRedirect...');
+      await signInWithRedirect(auth, googleProvider);
+      return { user: null, notRegistered: false, profileCompleted: false };
+    }
+    if (err?.code === 'auth/popup-closed-by-user') {
+      return { user: null, notRegistered: false, profileCompleted: false };
+    }
+    throw err;
   }
 
   if (!result || !result.user) {
