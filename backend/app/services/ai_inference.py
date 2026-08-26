@@ -7,6 +7,14 @@ from torchvision import models, transforms
 from PIL import Image
 import numpy as np
 
+# Memory Optimization: Limit PyTorch internal CPU threads to prevent OOM on 512MB RAM containers
+torch.set_num_threads(1)
+if hasattr(torch, 'set_num_interop_threads'):
+    try:
+        torch.set_num_interop_threads(1)
+    except Exception:
+        pass
+
 from app.config import MAPPING_PATH, MIN_CONFIDENCE_THRESHOLD, BASE_DIR
 
 # Global Clinical Info Dictionary (Loaded dynamically from disease_information.json)
