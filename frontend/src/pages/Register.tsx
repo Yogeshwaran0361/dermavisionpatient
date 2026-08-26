@@ -236,74 +236,7 @@ export const Register: React.FC = () => {
     setStep(2);
   };
 
-  // Step 2: Send Secure 6-Digit Email OTP (Resend Handler)
-  const handleSendEmailOtp = async () => {
-    setErrorMessage('');
-    setSuccessMessage('');
-    setLoading(true);
-
-    const cleanEmail = email.trim().toLowerCase();
-    console.log('[REGISTRATION] Sending OTP to:', cleanEmail);
-
-    const result = await sendOtpEmail(cleanEmail, fullName.trim());
-    setLoading(false);
-
-    if (result.success) {
-      setVerificationSent(true);
-      setExpirySeconds(300);
-      if (result.cooldownSeconds) setCooldownSeconds(result.cooldownSeconds);
-      setSuccessMessage(result.message);
-    } else {
-      setErrorMessage(result.message || 'Failed to send OTP code. Please try again.');
-    }
-  };
-
-  // Verify entered 6-digit OTP code -> PROCEED TO STEP 3 (PASSWORD CREATION) ONLY AFTER SUCCESS
-  const handleVerifyOtp = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setErrorMessage('');
-    setSuccessMessage('');
-
-    console.log('[REGISTRATION] OTP verification started');
-
-    if (expirySeconds <= 0) {
-      setErrorMessage('OTP expired. Please request a new OTP.');
-      return;
-    }
-
-    const codeStr = inputOtp.trim();
-    if (codeStr.length !== 6) {
-      setErrorMessage('Invalid OTP. Please check the code and try again.');
-      return;
-    }
-
-    setLoading(true);
-    const cleanEmail = email.trim().toLowerCase();
-    const result = await verifyOtpCode(cleanEmail, codeStr);
-    setLoading(false);
-
-    if (result.success) {
-      console.log('[REGISTRATION] OTP verified successfully');
-      console.log('[REGISTRATION] Create Password page unlocked');
-      setEmailVerifiedForRegistration(true);
-      setOtpVerified(true);
-      setSuccessMessage('✓ OTP verified successfully');
-      setTimeout(() => {
-        setStep(3);
-      }, 600);
-    } else {
-      setErrorMessage(result.message || 'Invalid OTP. Please check the code and try again.');
-    }
-  };
-
-  // Format seconds into MM:SS format
-  const formatTime = (totalSeconds: number) => {
-    const mins = Math.floor(totalSeconds / 60);
-    const secs = totalSeconds % 60;
-    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
-  };
-
-  // Step 3: Password Creation & Final Account Activation
+  // Step 2: Password Creation & Final Account Activation
   const handleFinalSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMessage('');
