@@ -277,13 +277,9 @@ export const Login: React.FC = () => {
       } else if (res.user && res.user.email) {
         const googleEmail = res.user.email.trim().toLowerCase();
         setEmail(googleEmail);
-        setLoginOtpVerified(false);
-        const otpRes = await sendLoginOtpEmail(googleEmail, res.user.displayName || 'User');
-        if (otpRes.success) {
-          setCooldownSeconds(otpRes.cooldownSeconds || 60);
-        }
-        setExpirySeconds(300);
-        setLoginStep(2);
+        setLoginOtpVerified(true);
+        setUserMode('AUTHENTICATED');
+        navigate('/scanner');
       }
     } catch (err: any) {
       if (err?.code !== 'auth/popup-closed-by-user') {
