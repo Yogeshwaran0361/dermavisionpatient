@@ -329,7 +329,7 @@ REPORT KNOWLEDGE ENTRY: ${localizedInfo.name}
     }
   };
 
-  const handleDownloadReport = () => {
+  const handleDownloadReport = async () => {
     const isTa = currentLang === 'ta';
     const isHi = currentLang === 'hi';
 
@@ -348,9 +348,7 @@ REPORT KNOWLEDGE ENTRY: ${localizedInfo.name}
     const lblScanId = isTa ? 'ஸ்கேன் ஐடி:' : isHi ? 'स्कैन आईडी:' : 'Scan ID:';
     const lblScanDate = isTa ? 'ஸ்கேன் நேரம்:' : isHi ? 'स्कैन का समय:' : 'Scan Date & Time:';
     const lblModel = isTa ? 'AI மாதிரி:' : isHi ? 'एआई मॉडल:' : 'AI Model:';
-    const lblVersion = isTa ? 'மாதிரி பதிப்பு:' : isHi ? 'मॉडल संस्करण:' : 'Model Version:';
     const lblPrimary = isTa ? 'முதன்மை முடிவு:' : isHi ? 'प्राथमिक परिणाम:' : 'Primary Result:';
-    const lblClass = isTa ? 'உள் மாதிரி வகுப்பு:' : isHi ? 'आंतरिक मॉडल वर्ग:' : 'Internal Model Class:';
     const lblConfidence = isTa ? 'நம்பகத்தன்மை புள்ளி:' : isHi ? 'आत्मविश्वास स्कोर:' : 'Confidence Score:';
 
     const healthySecTitle = isTa ? 'இயல்பான / ஆரோக்கியமான தோல்கள்' : isHi ? 'सामान्य / स्वस्थ त्वचा' : 'NORMAL / HEALTHY SKIN';
@@ -391,13 +389,7 @@ REPORT KNOWLEDGE ENTRY: ${localizedInfo.name}
     const secSymptoms = isTa ? 'பொதுவான அறிகுறிகள்' : isHi ? 'सामान्य लक्षण' : 'COMMON CLINICAL SYMPTOMS';
     const secCauses = isTa ? 'ஆபத்து காரணிகள் & காரணங்கள்' : isHi ? 'जोखिम कारक और कारण' : 'CAUSES & RISK FACTORS';
     const secMgmt = isTa ? 'பராமரிப்பு வழிகாட்டுதல்' : isHi ? 'प्रबंधन एवं मार्गदर्शन' : 'MANAGEMENT & CARE GUIDANCE';
-    const secTreatment = isTa ? 'பொதுவான சிகிச்சை தகவல்' : isHi ? 'सामान्य उपचार जानकारी' : 'GENERAL TREATMENT INFORMATION';
-    const secTreatmentText = isTa
-      ? 'பொதுவான மருத்துவ சிகிச்சை விருப்பங்கள் தகுதியான தோல் மருத்துவ நிபுணரின் முறையான நோயறிதலைப் பொறுத்தது.'
-      : isHi
-      ? 'सामान्य चिकित्सा उपचार विकल्प लाइसेंस प्राप्त त्वचा विशेषज्ञ द्वारा औपचारिक नैदानिक निदान पर सख्ती से निर्भर करते हैं।'
-      : 'General medical treatment options depend strictly on formal clinical diagnosis by a licensed dermatologist.';
-
+    const secTreatment = isTa ? 'பொதுவான சிகிச்சை தகவல்' : isHi ? 'பொதுவான சிகிச்சை தகவல்' : 'GENERAL TREATMENT INFORMATION';
     const secWarning = isTa ? 'எச்சரிக்கை அறிகுறிகள் & ஆபத்து சமிக்ஞைகள்' : isHi ? 'चेतावनी के संकेत और लाल झंडे' : 'WARNING SIGNS & RED FLAGS';
     const secSeekCare = isTa ? 'எப்போது மருத்துவ கவனிப்பைப் பெற வேண்டும்' : isHi ? 'चिकित्सकीय सहायता कब लें' : 'WHEN TO SEEK MEDICAL ATTENTION';
 
@@ -426,51 +418,6 @@ REPORT KNOWLEDGE ENTRY: ${localizedInfo.name}
           .join('')
       : `<div style="padding:10px; font-size:11px; color:#64748b;">${isTa ? '5% க்கும் அதிகமான பிற கணிப்புகள் எதுவும் இல்லை.' : isHi ? '5% से अधिक कोई अन्य भविष्यवाणी नहीं है।' : 'No significant alternative predictions above 5% reporting threshold.'}</div>`;
 
-    const htmlContent = `<!DOCTYPE html>
-<html>
-  <head>
-    <title>${displayNameInReport} - DermaVision AI Report</title>
-    <meta charset="utf-8" />
-    <style>
-      @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&display=swap');
-      body { font-family: 'Inter', system-ui, -apple-system, sans-serif; margin: 0; padding: 25px; color: #0f172a; background: #fff; line-height: 1.5; font-size: 12px; }
-      .header-banner { border-bottom: 3px solid #0284c7; padding-bottom: 12px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: flex-start; }
-      .brand { font-size: 22px; font-weight: 900; color: #0284c7; }
-      .sub-brand { font-size: 11px; color: #64748b; text-transform: uppercase; font-weight: 700; }
-      .badge { display: inline-block; padding: 5px 14px; border-radius: 20px; font-size: 11px; font-weight: 800; text-transform: uppercase; }
-      .high { background: #ffe4e6; color: #be123c; border: 1px solid #f43f5e; }
-      .moderate { background: #fef3c7; color: #b45309; border: 1px solid #f59e0b; }
-      .low { background: #d1fae5; color: #047857; border: 1px solid #10b981; }
-      
-      .grid-2 { display: flex; gap: 15px; margin-bottom: 18px; }
-      .img-box { width: 180px; height: 160px; border-radius: 12px; overflow: hidden; border: 1px solid #cbd5e1; flex-shrink: 0; }
-      .img-box img { width: 100%; height: 100%; object-fit: cover; }
-      .telemetry-box { flex: 1; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px; }
-      .meta-row { display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 11px; border-bottom: 1px dashed #e2e8f0; padding-bottom: 4px; }
-      
-      .section { margin-bottom: 16px; padding: 14px; border-radius: 12px; background: #f8fafc; border: 1px solid #e2e8f0; }
-      .section-title { font-size: 13px; font-weight: 800; color: #0f172a; margin-bottom: 8px; border-bottom: 1px solid #cbd5e1; padding-bottom: 4px; text-transform: uppercase; }
-      ul { margin: 0; padding-left: 18px; }
-      li { margin-bottom: 3px; font-size: 11.5px; }
-
-      .warning-section { background: #fff1f2; border: 1px solid #fecdd3; }
-      .warning-title { color: #be123c; }
-
-      .disclaimer { font-size: 10px; color: #64748b; font-style: italic; margin-top: 20px; border-top: 1px solid #e2e8f0; padding-top: 10px; }
-    </style>
-  </head>
-  <body>
-    <div class="header-banner">
-      <div>
-        <div class="brand">DermaVision AI</div>
-        <div class="sub-brand">${reportSubText}</div>
-      </div>
-      <div class="badge ${(canonicalResult.riskLevel || 'low').toLowerCase()}">${canonicalResult.riskLevel || 'Low'} Risk</div>
-    </div>
-
-    <div class="grid-2">
-      ${canonicalResult.imageUrl ? `<div class="img-box"><img src="${canonicalResult.imageUrl}" alt="Scanned Lesion" /></div>` : ''}
-      <div class="telemetry-box">
         <div class="meta-row"><span>${lblScanId}</span> <strong>${canonicalResult.scanId.startsWith('scan_') ? canonicalResult.scanId : `scan_${canonicalResult.scanId}`}</strong></div>
         <div class="meta-row"><span>${lblScanDate}</span> <span>${scanDateFormatted}</span></div>
         <div class="meta-row"><span>${lblModel}</span> <span>${canonicalResult.modelName}</span></div>
