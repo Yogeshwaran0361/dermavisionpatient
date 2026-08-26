@@ -1,7 +1,7 @@
 import { PredictionResponse, QualityCheckResult } from '../types';
 
 const CLOUDFLARE_PRODUCTION_BACKEND = 'https://dermavision-ai-gateway.workers.dev/api';
-const RENDER_LIVE_BACKEND = 'https://dermavision-ai-backend.onrender.com/api';
+const RENDER_LIVE_BACKEND = 'https://dermavisionpatient.onrender.com/api';
 
 function getEndpoints(): string[] {
   const metaEnv = (import.meta as any).env || {};
