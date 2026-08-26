@@ -331,7 +331,7 @@ export async function resetPassword(email: string) {
   return await sendPasswordResetEmail(auth, email);
 }
 
-export async function signUpWithGoogle(useRedirectOnMobile = false): Promise<{
+export async function signUpWithGoogle(): Promise<{
   user: FirebaseUser | null;
   isNewUser: boolean;
   existingUser: boolean;
@@ -339,32 +339,22 @@ export async function signUpWithGoogle(useRedirectOnMobile = false): Promise<{
 }> {
   console.log('[AUTH] Google Sign-Up flow started');
   let result: any = null;
-  const isMobileDevice = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
 
-  // Force Google Account Chooser prompt & clear previous sessions to prevent account crossover
   googleProvider.setCustomParameters({ prompt: 'select_account' });
   try {
     await signOut(auth);
   } catch (sErr) {}
 
   try {
-    if (useRedirectOnMobile && isMobileDevice) {
-      await signInWithRedirect(auth, googleProvider);
-      return { user: null, isNewUser: false, existingUser: false, profileCompleted: false };
-    } else {
-      result = await signInWithPopup(auth, googleProvider);
-    }
-  } catch (err: any) {
-    console.warn('[AUTH] Google Sign-Up notice:', err?.code || err?.message);
-    if (err?.code === 'auth/popup-blocked' || isMobileDevice) {
-      console.log('[AUTH] Popup blocked, switching to signInWithRedirect...');
-      await signInWithRedirect(auth, googleProvider);
+    result = await signInWithPopup(auth, googleProvider);
+  } catch (popupErr: any) {
+    console.warn('[AUTH] Google Sign-Up popup notice:', popupErr?.code || popupErr?.message);
+    if (popupErr?.code === 'auth/popup-closed-by-user') {
       return { user: null, isNewUser: false, existingUser: false, profileCompleted: false };
     }
-    if (err?.code === 'auth/popup-closed-by-user') {
-      return { user: null, isNewUser: false, existingUser: false, profileCompleted: false };
-    }
-    throw err;
+    console.log('[AUTH] Falling back to signInWithRedirect for Google account selection...');
+    await signInWithRedirect(auth, googleProvider);
+    return { user: null, isNewUser: false, existingUser: false, profileCompleted: false };
   }
 
   if (!result || !result.user) {
@@ -384,39 +374,29 @@ export async function signUpWithGoogle(useRedirectOnMobile = false): Promise<{
   }
 }
 
-export async function signInWithGoogle(useRedirectOnMobile = false): Promise<{
+export async function signInWithGoogle(): Promise<{
   user: FirebaseUser | null;
   notRegistered: boolean;
   profileCompleted: boolean;
 }> {
   console.log('[AUTH] Google Sign-In flow started');
   let result: any = null;
-  const isMobileDevice = /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
 
-  // Force Google Account Chooser prompt & clear previous sessions to prevent account crossover
   googleProvider.setCustomParameters({ prompt: 'select_account' });
   try {
     await signOut(auth);
   } catch (sErr) {}
 
   try {
-    if (useRedirectOnMobile && isMobileDevice) {
-      await signInWithRedirect(auth, googleProvider);
-      return { user: null, notRegistered: false, profileCompleted: false };
-    } else {
-      result = await signInWithPopup(auth, googleProvider);
-    }
-  } catch (err: any) {
-    console.warn('[AUTH] Google Sign-In notice:', err?.code || err?.message);
-    if (err?.code === 'auth/popup-blocked' || isMobileDevice) {
-      console.log('[AUTH] Popup blocked, switching to signInWithRedirect...');
-      await signInWithRedirect(auth, googleProvider);
+    result = await signInWithPopup(auth, googleProvider);
+  } catch (popupErr: any) {
+    console.warn('[AUTH] Google Sign-In popup notice:', popupErr?.code || popupErr?.message);
+    if (popupErr?.code === 'auth/popup-closed-by-user') {
       return { user: null, notRegistered: false, profileCompleted: false };
     }
-    if (err?.code === 'auth/popup-closed-by-user') {
-      return { user: null, notRegistered: false, profileCompleted: false };
-    }
-    throw err;
+    console.log('[AUTH] Falling back to signInWithRedirect for Google account selection...');
+    await signInWithRedirect(auth, googleProvider);
+    return { user: null, notRegistered: false, profileCompleted: false };
   }
 
   if (!result || !result.user) {
@@ -436,27 +416,17 @@ export async function signInWithGoogle(useRedirectOnMobile = false): Promise<{
     } catch (e) {}
   }
 
-  // IF THE USER HAS NOT CREATED AN ACCOUNT ON /register YET:
-  // IMMEDIATELY DELETE/PURGE UNREGISTERED ACCOUNT FROM FIREBASE AUTHENTICATION!
   if (!existingProfile) {
-    console.warn('[AUTH REJECTED & PURGED] Account NOT created on website /register page yet. Deleting from Firebase Auth:', user.uid, user.email);
+    console.warn('[AUTH REJECTED & PURGED] Account NOT created on website /register page yet:', user.uid, user.email);
     try {
       await deleteUser(user);
-      console.log('[FIREBASE AUTH DELETED SUCCESS] Successfully deleted unregistered Google user from Firebase Auth!');
     } catch (dErr) {
-      console.error('[FIREBASE AUTH DELETE NOTICE]', dErr);
-      try {
-        if (auth.currentUser) {
-          await deleteUser(auth.currentUser);
-        }
-      } catch (e2) {
-        await signOut(auth);
-      }
+      await signOut(auth);
     }
     return { user: user, notRegistered: true, profileCompleted: false };
   }
 
-  console.log('[AUTH VERIFIED] Account created previously on website. Permitting Google sign-in!');
+  console.log('[AUTH VERIFIED] Account created previously. Permitting Google sign-in!');
   return { user, notRegistered: false, profileCompleted: true };
 }
 
