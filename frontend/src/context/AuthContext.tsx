@@ -153,15 +153,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
-  const signUpGoogle = async (useRedirectOnMobile = false) => {
+  const signUpGoogle = async () => {
     setLoading(true);
     try {
       console.log('[AUTH] Initiating Google Sign-Up...');
-      const res = await apiSignUpGoogle(useRedirectOnMobile);
+      const res = await apiSignUpGoogle();
       if (res.user) {
         setUser(res.user);
-        // Do not set AUTHENTICATED mode during sign-up registration wizard!
-        // User must fill out patient details and complete OTP verification first!
       }
       return res;
     } catch (err: any) {
@@ -172,11 +170,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
-  const signInGoogle = async (useRedirectOnMobile = false) => {
+  const signInGoogle = async () => {
     setLoading(true);
     try {
       console.log('[AUTH] Initiating Google Sign-In...');
-      const res = await apiSignInGoogle(useRedirectOnMobile);
+      const res = await apiSignInGoogle();
       if (res.user && !res.notRegistered) {
         setUser(res.user);
         setUserMode('AUTHENTICATED');
