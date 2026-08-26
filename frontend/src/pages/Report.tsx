@@ -330,6 +330,36 @@ REPORT KNOWLEDGE ENTRY: ${localizedInfo.name}
     }
   };
 
+  const getBase64ImageFromUrl = async (imgUrl: string): Promise<string | null> => {
+    if (!imgUrl) return null;
+    if (imgUrl.startsWith('data:')) return imgUrl;
+
+    return new Promise((resolve) => {
+      const img = new Image();
+      img.crossOrigin = 'Anonymous';
+      img.src = imgUrl;
+      img.onload = () => {
+        try {
+          const canvas = document.createElement('canvas');
+          canvas.width = img.naturalWidth || img.width || 300;
+          canvas.height = img.naturalHeight || img.height || 300;
+          const ctx = canvas.getContext('2d');
+          if (ctx) {
+            ctx.drawImage(img, 0, 0);
+            const dataURL = canvas.toDataURL('image/jpeg', 0.85);
+            resolve(dataURL);
+          } else {
+            resolve(null);
+          }
+        } catch (e) {
+          console.warn('[PDF Image Loader] Canvas CORS warning:', e);
+          resolve(null);
+        }
+      };
+      img.onerror = () => resolve(null);
+    });
+  };
+
   const handleDownloadReport = async () => {
     const isTa = currentLang === 'ta';
     const isHi = currentLang === 'hi';
@@ -340,6 +370,9 @@ REPORT KNOWLEDGE ENTRY: ${localizedInfo.name}
 
     const activePatientName = userProfile?.name || user?.displayName || 'Registered Patient';
     const pdfFilename = `DermaVision_${displayNameInReport.replace(/[^a-zA-Z0-9]/g, '_')}_Clinical_Report.pdf`;
+
+    // Attempt to pre-load base64 image for side placement in PDF report
+    const base64Img = canonicalResult.imageUrl ? await getBase64ImageFromUrl(canonicalResult.imageUrl) : null;
 
     const doc = new jsPDF({
       orientation: 'p',
@@ -360,50 +393,103 @@ REPORT KNOWLEDGE ENTRY: ${localizedInfo.name}
 
     y = 26;
 
-    // Patient & Telemetry Info Box
-    doc.setFillColor(248, 250, 252);
-    doc.setDrawColor(226, 232, 240);
-    doc.roundedRect(15, y, 180, 28, 3, 3, 'FD');
+    if (base64Img) {
+      // Left Side: Scanned Skin Lesion Image Box
+      doc.setFillColor(241, 245, 249);
+      doc.setDrawColor(203, 213, 225);
+      doc.roundedRect(15, y, 42, 36, 2, 2, 'FD');
 
-    doc.setFontSize(9);
-    doc.setTextColor(100, 116, 139);
-    doc.setFont('helvetica', 'bold');
-    doc.text('PATIENT NAME:', 20, y + 7);
-    doc.setTextColor(15, 23, 42);
-    doc.text(activePatientName, 55, y + 7);
+      try {
+        doc.addImage(base64Img, 'JPEG', 16, y + 1, 40, 34);
+      } catch (imgErr) {
+        console.warn('[jsPDF addImage Notice]', imgErr);
+      }
 
-    doc.setTextColor(100, 116, 139);
-    doc.text('SCAN DATE & TIME:', 115, y + 7);
-    doc.setTextColor(15, 23, 42);
-    doc.text(scanDateFormatted, 150, y + 7);
+      // Right Side: Telemetry & Patient Info Box
+      doc.setFillColor(248, 250, 252);
+      doc.setDrawColor(226, 232, 240);
+      doc.roundedRect(61, y, 134, 36, 3, 3, 'FD');
 
-    doc.setTextColor(100, 116, 139);
-    doc.text('SCAN RECORD ID:', 20, y + 15);
-    doc.setTextColor(15, 23, 42);
-    doc.text(canonicalResult.scanId, 55, y + 15);
+      doc.setFontSize(8.5);
+      doc.setTextColor(100, 116, 139);
+      doc.setFont('helvetica', 'bold');
+      doc.text('PATIENT NAME:', 65, y + 7);
+      doc.setTextColor(15, 23, 42);
+      doc.text(activePatientName, 95, y + 7);
 
-    doc.setTextColor(100, 116, 139);
-    doc.text('AI MODEL VERSION:', 115, y + 15);
-    doc.setTextColor(15, 23, 42);
-    doc.text('v2.4 Dual-Engine Classifier', 150, y + 15);
+      doc.setTextColor(100, 116, 139);
+      doc.text('SCAN DATE & TIME:', 65, y + 15);
+      doc.setTextColor(15, 23, 42);
+      doc.text(scanDateFormatted, 100, y + 15);
 
-    doc.setTextColor(100, 116, 139);
-    doc.text('CONFIDENCE SCORE:', 20, y + 23);
-    doc.setTextColor(5, 150, 105);
-    doc.text(`${confidencePct}%`, 55, y + 23);
+      doc.setTextColor(100, 116, 139);
+      doc.text('SCAN RECORD ID:', 65, y + 23);
+      doc.setTextColor(15, 23, 42);
+      doc.text(canonicalResult.scanId, 98, y + 23);
 
-    doc.setTextColor(100, 116, 139);
-    doc.text('RISK ASSESSMENT:', 115, y + 23);
-    if (localizedInfo.riskLevel === 'High') {
-      doc.setTextColor(225, 29, 72);
-    } else if (localizedInfo.riskLevel === 'Moderate') {
-      doc.setTextColor(180, 83, 9);
+      doc.setTextColor(100, 116, 139);
+      doc.text('CONFIDENCE:', 65, y + 31);
+      doc.setTextColor(5, 150, 105);
+      doc.text(`${confidencePct}%`, 90, y + 31);
+
+      doc.setTextColor(100, 116, 139);
+      doc.text('RISK LEVEL:', 125, y + 31);
+      if (localizedInfo.riskLevel === 'High') {
+        doc.setTextColor(225, 29, 72);
+      } else if (localizedInfo.riskLevel === 'Moderate') {
+        doc.setTextColor(180, 83, 9);
+      } else {
+        doc.setTextColor(22, 101, 52);
+      }
+      doc.text(localizedInfo.riskLevel.toUpperCase(), 148, y + 31);
+
+      y += 42;
     } else {
-      doc.setTextColor(22, 101, 52);
-    }
-    doc.text(localizedInfo.riskLevel.toUpperCase(), 150, y + 23);
+      // Full Width Telemetry Box (When image is absent)
+      doc.setFillColor(248, 250, 252);
+      doc.setDrawColor(226, 232, 240);
+      doc.roundedRect(15, y, 180, 28, 3, 3, 'FD');
 
-    y += 35;
+      doc.setFontSize(9);
+      doc.setTextColor(100, 116, 139);
+      doc.setFont('helvetica', 'bold');
+      doc.text('PATIENT NAME:', 20, y + 7);
+      doc.setTextColor(15, 23, 42);
+      doc.text(activePatientName, 55, y + 7);
+
+      doc.setTextColor(100, 116, 139);
+      doc.text('SCAN DATE & TIME:', 115, y + 7);
+      doc.setTextColor(15, 23, 42);
+      doc.text(scanDateFormatted, 150, y + 7);
+
+      doc.setTextColor(100, 116, 139);
+      doc.text('SCAN RECORD ID:', 20, y + 15);
+      doc.setTextColor(15, 23, 42);
+      doc.text(canonicalResult.scanId, 55, y + 15);
+
+      doc.setTextColor(100, 116, 139);
+      doc.text('AI MODEL VERSION:', 115, y + 15);
+      doc.setTextColor(15, 23, 42);
+      doc.text('v2.4 Dual-Engine Classifier', 150, y + 15);
+
+      doc.setTextColor(100, 116, 139);
+      doc.text('CONFIDENCE SCORE:', 20, y + 23);
+      doc.setTextColor(5, 150, 105);
+      doc.text(`${confidencePct}%`, 55, y + 23);
+
+      doc.setTextColor(100, 116, 139);
+      doc.text('RISK ASSESSMENT:', 115, y + 23);
+      if (localizedInfo.riskLevel === 'High') {
+        doc.setTextColor(225, 29, 72);
+      } else if (localizedInfo.riskLevel === 'Moderate') {
+        doc.setTextColor(180, 83, 9);
+      } else {
+        doc.setTextColor(22, 101, 52);
+      }
+      doc.text(localizedInfo.riskLevel.toUpperCase(), 150, y + 23);
+
+      y += 35;
+    }
 
     // Primary Diagnosis Header Box
     doc.setFillColor(238, 242, 255);
