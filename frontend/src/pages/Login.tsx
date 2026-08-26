@@ -278,7 +278,6 @@ export const Login: React.FC = () => {
         const googleEmail = res.user.email.trim().toLowerCase();
         setEmail(googleEmail);
         setLoginOtpVerified(true);
-        setUserMode('AUTHENTICATED');
         navigate('/scanner');
       }
     } catch (err: any) {
