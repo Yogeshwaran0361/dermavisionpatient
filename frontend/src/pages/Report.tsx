@@ -355,7 +355,7 @@ REPORT KNOWLEDGE ENTRY: ${localizedInfo.name}
     const healthySecText1 = isTa ? '✓ இந்த மாதிரி மூலம் எந்த தோல் அசாதாரணமும் கண்டறியப்படவில்லை.' : isHi ? '✓ इस एआई स्क्रीनिंग मॉडल द्वारा कोई समर्थित त्वचा असामान्यता नहीं पाई गई।' : '✓ No supported skin abnormality was detected by the AI screening model.';
     const healthySecText2 = isTa ? 'பதிவேற்றப்பட்ட படம் இயல்பான / ஆரோக்கியமான தோலாக வகைப்படுத்தப்பட்டுள்ளது.' : isHi ? 'आपकी अपलोड की गई छवि सामान्य/स्वस्थ त्वचा के रूप में वर्गीकृत की गई है।' : 'Your uploaded image appears consistent with normal/healthy skin based on this AI screening result.';
 
-    const prevSecTitle = isTa ? 'தடுப்பு தோல் பராமரிப்பு' : isHi ? 'निवारक त्वचा देखभाल' : 'PREVENTIVE SKIN CARE';
+    const prevSecTitle = isTa ? 'தடுப்பு தோல் பராமரிப்பு' : isHi ? 'நिवारक त्वचा देखभाल' : 'PREVENTIVE SKIN CARE';
     const prevBullets = isTa ? `
       <li>தோலை தினமும் சுத்தமாகவும் ஈரப்பதத்துடனும் வைத்திருக்கவும்.</li>
       <li>அதிகப்படியான சூரிய ஒளி மற்றும் UV கதிர்வீச்சைத் தவிர்க்கவும்.</li>
@@ -390,8 +390,14 @@ REPORT KNOWLEDGE ENTRY: ${localizedInfo.name}
     const secCauses = isTa ? 'ஆபத்து காரணிகள் & காரணங்கள்' : isHi ? 'जोखिम कारक और कारण' : 'CAUSES & RISK FACTORS';
     const secMgmt = isTa ? 'பராமரிப்பு வழிகாட்டுதல்' : isHi ? 'प्रबंधन एवं मार्गदर्शन' : 'MANAGEMENT & CARE GUIDANCE';
     const secTreatment = isTa ? 'பொதுவான சிகிச்சை தகவல்' : isHi ? 'பொதுவான சிகிச்சை தகவல்' : 'GENERAL TREATMENT INFORMATION';
-    const secWarning = isTa ? 'எச்சரிக்கை அறிகுறிகள் & ஆபத்து சமிக்ஞைகள்' : isHi ? 'चेतावनी के संकेत और लाल झंडे' : 'WARNING SIGNS & RED FLAGS';
-    const secSeekCare = isTa ? 'எப்போது மருத்துவ கவனிப்பைப் பெற வேண்டும்' : isHi ? 'चिकित्सकीय सहायता कब लें' : 'WHEN TO SEEK MEDICAL ATTENTION';
+    const secTreatmentText = isTa
+      ? 'பொதுவான மருத்துவ சிகிச்சை விருப்பங்கள் தகுதியான தோல் மருத்துவ நிபுணரின் முறையான நோயறிதலைப் பொறுத்தது.'
+      : isHi
+      ? 'सामान्य चिकित्सा उपचार विकल्प लाइसेंस प्राप्त त्वचा विशेषज्ञ द्वारा औपचारिक नैदानिक निदान पर सख्ती से निर्भर करते हैं।'
+      : 'General medical treatment options depend strictly on formal clinical diagnosis by a licensed dermatologist.';
+
+    const secWarning = isTa ? 'எச்சரிக்கை அறிகுறிகள் & ஆபத்து சமிகஞைகள்' : isHi ? 'चेतावनी के संकेत और लाल झंडे' : 'WARNING SIGNS & RED FLAGS';
+    const secSeekCare = isTa ? 'எப்போது மருத்துவ கவனிப்பைப் பெற வேண்டும்' : isHi ? 'चिकित்சकीय सहायता कब लें' : 'WHEN TO SEEK MEDICAL ATTENTION';
 
     const top3SecTitle = isTa ? 'உயர்ந்த AI பரிசோதனை கணிப்புகள் (அதிகபட்சம் 3 ≥ 5%)' : isHi ? 'शीर्ष वैकल्पिक एआई भविष्यवाणियां (अधिकतम 3 ≥ 5%)' : 'Top Alternative AI Predictions (Max 3 ≥ 5%)';
     const rxTitle = isTa ? 'மருத்துவர் வழங்கிய பரிந்துரை' : isHi ? 'डॉक्टर द्वारा जारी नुस्खा' : 'DOCTOR-ISSUED PRESCRIPTION';
@@ -418,108 +424,148 @@ REPORT KNOWLEDGE ENTRY: ${localizedInfo.name}
           .join('')
       : `<div style="padding:10px; font-size:11px; color:#64748b;">${isTa ? '5% க்கும் அதிகமான பிற கணிப்புகள் எதுவும் இல்லை.' : isHi ? '5% से अधिक कोई अन्य भविष्यवाणी नहीं है।' : 'No significant alternative predictions above 5% reporting threshold.'}</div>`;
 
-        <div class="meta-row"><span>${lblScanId}</span> <strong>${canonicalResult.scanId.startsWith('scan_') ? canonicalResult.scanId : `scan_${canonicalResult.scanId}`}</strong></div>
-        <div class="meta-row"><span>${lblScanDate}</span> <span>${scanDateFormatted}</span></div>
-        <div class="meta-row"><span>${lblModel}</span> <span>${canonicalResult.modelName}</span></div>
-        <div class="meta-row"><span>${lblVersion}</span> <span>v2.4 (153 Disease Classes)</span></div>
-        <div class="meta-row"><span>${lblPrimary}</span> <strong style="color:#0284c7; font-size:13px;">${displayNameInReport}</strong></div>
-        <div class="meta-row"><span>${lblClass}</span> <code>${canonicalResult.rawClass}</code></div>
-        <div class="meta-row"><span>${lblConfidence}</span> <strong style="color:#0284c7;">${canonicalResult.confidencePct}%</strong></div>
+    const htmlContent = `
+      <div style="font-family: 'Inter', system-ui, -apple-system, sans-serif; padding: 25px; color: #0f172a; background: #fff; line-height: 1.5; font-size: 12px;">
+        <div style="border-bottom: 3px solid #0284c7; padding-bottom: 12px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: flex-start;">
+          <div>
+            <div style="font-size: 22px; font-weight: 900; color: #0284c7;">DermaVision AI</div>
+            <div style="font-size: 11px; color: #64748b; text-transform: uppercase; font-weight: 700;">${reportSubText}</div>
+          </div>
+          <div style="display: inline-block; padding: 5px 14px; border-radius: 20px; font-size: 11px; font-weight: 800; text-transform: uppercase; ${localizedInfo.riskLevel === 'High' ? 'background: #ffe4e6; color: #be123c; border: 1px solid #f43f5e;' : localizedInfo.riskLevel === 'Moderate' ? 'background: #fef3c7; color: #b45309; border: 1px solid #f59e0b;' : 'background: #d1fae5; color: #047857; border: 1px solid #10b981;'}">
+            Risk: ${localizedInfo.riskLevel}
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 15px; margin-bottom: 18px;">
+          ${canonicalResult.imageUrl ? `
+            <div style="width: 180px; height: 160px; border-radius: 12px; overflow: hidden; border: 1px solid #cbd5e1; flex-shrink: 0;">
+              <img src="${canonicalResult.imageUrl}" style="width: 100%; height: 100%; object-fit: cover;" crossOrigin="anonymous" />
+            </div>
+          ` : ''}
+          <div style="flex: 1; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px;">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 11px; border-bottom: 1px dashed #e2e8f0; padding-bottom: 4px;">
+              <span style="color: #64748b; font-weight: 600;">${lblScanId}</span>
+              <span style="font-weight: 800; font-family: monospace;">${canonicalResult.scanId}</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 11px; border-bottom: 1px dashed #e2e8f0; padding-bottom: 4px;">
+              <span style="color: #64748b; font-weight: 600;">${lblScanDate}</span>
+              <span style="font-weight: 700;">${canonicalResult.scanDateTime}</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 11px; border-bottom: 1px dashed #e2e8f0; padding-bottom: 4px;">
+              <span style="color: #64748b; font-weight: 600;">${lblPrimary}</span>
+              <span style="font-weight: 900; color: #0284c7;">${displayNameInReport}</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 11px;">
+              <span style="color: #64748b; font-weight: 600;">${lblConfidence}</span>
+              <span style="font-weight: 900; color: #059669;">${confidencePct}%</span>
+            </div>
+          </div>
+        </div>
+
+        ${canonicalResult.isNormal ? `
+          <div style="margin-bottom: 16px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px;">
+            <div style="font-size: 12px; font-weight: 800; text-transform: uppercase; color: #0284c7; margin-bottom: 8px; border-bottom: 2px solid #e2e8f0; padding-bottom: 4px;">${healthySecTitle}</div>
+            <p style="margin: 0 0 6px 0; font-weight: 700; color: #166534;">${healthySecText1}</p>
+            <p style="margin: 0; text-align: justify;">${healthySecText2}</p>
+          </div>
+          <div style="margin-bottom: 16px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px;">
+            <div style="font-size: 12px; font-weight: 800; text-transform: uppercase; color: #0284c7; margin-bottom: 8px; border-bottom: 2px solid #e2e8f0; padding-bottom: 4px;">${prevSecTitle}</div>
+            <ul>${prevBullets}</ul>
+          </div>
+          <div style="margin-bottom: 16px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px;">
+            <div style="font-size: 12px; font-weight: 800; text-transform: uppercase; color: #0284c7; margin-bottom: 8px; border-bottom: 2px solid #e2e8f0; padding-bottom: 4px;">${consultSecTitle}</div>
+            <p style="margin: 0; text-align: justify;">${consultSecText}</p>
+          </div>
+        ` : `
+          <div style="margin-bottom: 16px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px;">
+            <div style="font-size: 12px; font-weight: 800; text-transform: uppercase; color: #0284c7; margin-bottom: 8px; border-bottom: 2px solid #e2e8f0; padding-bottom: 4px;">${secOverview}</div>
+            <p style="margin: 0; font-size: 11.5px; text-align: justify;">${localizedInfo.description}</p>
+          </div>
+
+          <div style="margin-bottom: 16px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px;">
+            <div style="font-size: 12px; font-weight: 800; text-transform: uppercase; color: #0284c7; margin-bottom: 8px; border-bottom: 2px solid #e2e8f0; padding-bottom: 4px;">${secSymptoms}</div>
+            <ul>${localizedInfo.symptoms.map((s: string) => `<li>${s}</li>`).join('')}</ul>
+          </div>
+
+          <div style="margin-bottom: 16px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px;">
+            <div style="font-size: 12px; font-weight: 800; text-transform: uppercase; color: #0284c7; margin-bottom: 8px; border-bottom: 2px solid #e2e8f0; padding-bottom: 4px;">${secCauses}</div>
+            <ul>${localizedInfo.causes.map((c: string) => `<li>${c}</li>`).join('')}</ul>
+          </div>
+
+          <div style="margin-bottom: 16px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px;">
+            <div style="font-size: 12px; font-weight: 800; text-transform: uppercase; color: #0284c7; margin-bottom: 8px; border-bottom: 2px solid #e2e8f0; padding-bottom: 4px;">${secMgmt}</div>
+            <ul>${localizedInfo.precautions.map((p: string) => `<li>${p}</li>`).join('')}</ul>
+          </div>
+
+          <div style="margin-bottom: 16px; background: #fff1f2; border: 1px solid #fecdd3; border-radius: 12px; padding: 14px;">
+            <div style="font-size: 12px; font-weight: 800; text-transform: uppercase; color: #e11d48; margin-bottom: 8px; border-bottom: 2px solid #fecdd3; padding-bottom: 4px;">${secWarning}</div>
+            <ul>${localizedInfo.warningSigns.map((w: string) => `<li>${w}</li>`).join('')}</ul>
+          </div>
+
+          <div style="margin-bottom: 16px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px;">
+            <div style="font-size: 12px; font-weight: 800; text-transform: uppercase; color: #0284c7; margin-bottom: 8px; border-bottom: 2px solid #e2e8f0; padding-bottom: 4px;">${secSeekCare}</div>
+            <p style="margin: 0; font-size: 11.5px;">${localizedInfo.medicalAttention}</p>
+          </div>
+        `}
+
+        <div style="margin-bottom: 16px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px;">
+          <div style="font-size: 12px; font-weight: 800; text-transform: uppercase; color: #0284c7; margin-bottom: 8px; border-bottom: 2px solid #e2e8f0; padding-bottom: 4px;">${top3SecTitle}</div>
+          ${top3Html}
+        </div>
+
+        ${consultationData?.prescriptionNote ? `
+          <div style="margin-bottom: 16px; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 12px; padding: 14px;">
+            <div style="font-size: 12px; font-weight: 800; text-transform: uppercase; color: #1e40af; margin-bottom: 8px;">${rxTitle}</div>
+            <p style="margin: 0; font-size: 12px; font-weight: bold; color: #1e3a8a;">${rxIssuedBy}</p>
+            <p style="margin: 4px 0 0 0; font-size: 11.5px;">${consultationData.prescriptionNote}</p>
+          </div>
+        ` : ''}
+
+        <div style="font-size: 10px; color: #64748b; text-align: center; margin-top: 25px; padding-top: 12px; border-top: 1px solid #e2e8f0;">
+          <strong>${disclaimerLabel}</strong> ${disclaimerText}
+        </div>
       </div>
-    </div>
+    `;
 
-    ${canonicalResult.isNormal ? `
-      <div class="section" style="background:#f0fdf4; border:1px solid #bbf7d0;">
-        <div class="section-title" style="color:#166534;">${healthySecTitle}</div>
-        <p style="margin:0 0 8px 0; font-size:12px; font-weight:700; color:#15803d;">${healthySecText1}</p>
-        <p style="margin:0; font-size:11.5px; color:#334155;">${healthySecText2}</p>
-      </div>
+    const pdfFilename = `DermaVision_${displayNameInReport.replace(/[^a-zA-Z0-9]/g, '_')}_Clinical_Report.pdf`;
 
-      <div class="section">
-        <div class="section-title">${prevSecTitle}</div>
-        <ul>${prevBullets}</ul>
-      </div>
+    // Create temporary offscreen container
+    const element = document.createElement('div');
+    element.style.width = '750px';
+    element.style.position = 'absolute';
+    element.style.left = '-9999px';
+    element.style.top = '-9999px';
+    element.innerHTML = htmlContent;
+    document.body.appendChild(element);
 
-      <div class="section">
-        <div class="section-title">${consultSecTitle}</div>
-        <p style="margin:0; font-size:11.5px;">${consultSecText}</p>
-      </div>
-    ` : `
-      <div class="section">
-        <div class="section-title">${secOverview}</div>
-        <p style="margin:0; font-size:11.5px; text-align:justify;">${localizedInfo.description}</p>
-      </div>
+    const opt = {
+      margin:       [10, 10, 10, 10],
+      filename:     pdfFilename,
+      image:        { type: 'jpeg', quality: 0.98 },
+      html2canvas:  { scale: 2, useCORS: true, logging: false },
+      jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+    };
 
-      <div class="section">
-        <div class="section-title">${secSymptoms}</div>
-        <ul>${localizedInfo.symptoms.map((s: string) => `<li>${s}</li>`).join('')}</ul>
-      </div>
-
-      <div class="section">
-        <div class="section-title">${secCauses}</div>
-        <ul>${localizedInfo.causes.map((c: string) => `<li>${c}</li>`).join('')}</ul>
-      </div>
-
-      <div class="section">
-        <div class="section-title">${secMgmt}</div>
-        <ul>${localizedInfo.precautions.map((p: string) => `<li>${p}</li>`).join('')}</ul>
-      </div>
-
-      <div class="section">
-        <div class="section-title">${secTreatment}</div>
-        <p style="margin:0; font-size:11.5px;">${secTreatmentText}</p>
-      </div>
-
-      <div class="section warning-section">
-        <div class="section-title warning-title">${secWarning}</div>
-        <ul>${localizedInfo.warningSigns.map((w: string) => `<li>${w}</li>`).join('')}</ul>
-      </div>
-
-      <div class="section">
-        <div class="section-title">${secSeekCare}</div>
-        <p style="margin:0; font-size:11.5px;">${localizedInfo.medicalAttention}</p>
-      </div>
-    `}
-
-    <div class="section">
-      <div class="section-title">${top3SecTitle}</div>
-      ${top3Html}
-    </div>
-
-    ${consultationData?.prescriptionNote ? `
-      <div class="section" style="background:#eff6ff; border:1px solid #bfdbfe;">
-        <div class="section-title" style="color:#1e40af;">${rxTitle}</div>
-        <p style="margin:0; font-size:12px; font-weight:bold; color:#1e3a8a;">${rxIssuedBy}</p>
-        <p style="margin:4px 0 0 0; font-size:11.5px;">${consultationData.prescriptionNote}</p>
-      </div>
-    ` : ''}
-
-    <div class="disclaimer">
-      <strong>${disclaimerLabel}</strong> ${disclaimerText}
-      <div style="margin-top:20px; text-align:center;" class="no-print">
-        <button onclick="window.print()" style="padding:10px 20px; background:#0284c7; color:#fff; font-weight:bold; border:none; border-radius:8px; cursor:pointer; font-size:13px;">
-          📥 Save / Print as PDF
-        </button>
-      </div>
-
-      <script>
-        window.onload = function() {
-          setTimeout(function() {
-            window.print();
-          }, 400);
-        };
-      </script>
-    </body>
-  </html>`;
-
-    const pdfTitle = `DermaVision_${displayNameInReport.replace(/[^a-zA-Z0-9]/g, '_')}_Clinical_Report`;
-    const printWindow = window.open('', '_blank');
-    if (printWindow) {
-      printWindow.document.open();
-      printWindow.document.write(htmlContent.replace('<title>', `<title>${pdfTitle}`));
-      printWindow.document.close();
-    } else {
-      alert('Please allow popups to save/download your PDF clinical report.');
+    try {
+      // @ts-ignore
+      const html2pdfModule = (await import('html2pdf.js')).default || (window as any).html2pdf;
+      await html2pdfModule().set(opt).from(element).save();
+    } catch (pdfErr) {
+      console.warn('[PDF Direct Download Notice]', pdfErr);
+      if (!(window as any).html2pdf) {
+        await new Promise((resolve, reject) => {
+          const script = document.createElement('script');
+          script.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
+          script.onload = resolve;
+          script.onerror = reject;
+          document.head.appendChild(script);
+        });
+      }
+      await (window as any).html2pdf().set(opt).from(element).save();
+    } finally {
+      if (document.body.contains(element)) {
+        document.body.removeChild(element);
+      }
     }
   };
 
