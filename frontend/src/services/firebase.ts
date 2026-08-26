@@ -485,6 +485,9 @@ export async function checkGoogleRedirectResult(): Promise<FirebaseUser | null> 
 export const loginWithGoogle = signInWithGoogle;
 
 export function formatAuthError(errorCode?: string, rawMessage?: string): string {
+  if (errorCode === 'auth/invalid-continue-uri' || rawMessage?.includes('invalid-continue-uri')) {
+    return 'Please select your Google Account using the "Sign in with Google" button below.';
+  }
   if (errorCode === 'auth/invalid-credential' || rawMessage?.includes('auth/invalid-credential')) {
     return 'Invalid email or password. If you registered using Google Sign-In, please click "Sign in with Google" below.';
   }

@@ -282,7 +282,9 @@ export const Login: React.FC = () => {
       }
     } catch (err: any) {
       if (err?.code !== 'auth/popup-closed-by-user') {
-        setErrorMessage(err?.message || 'Failed to sign in with Google. Please try again.');
+        if (err?.code !== 'auth/invalid-continue-uri' && !err?.message?.includes('invalid-continue-uri')) {
+          setErrorMessage(err?.message || 'Failed to sign in with Google. Please try again.');
+        }
       }
     } finally {
       isCheckingGoogleRef.current = false;
