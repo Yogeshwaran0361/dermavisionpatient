@@ -1,0 +1,13 @@
+{
+  "validation_samples": 200,
+  "accuracy_pct": 95.5,
+  "precision_pct": 100.0,
+  "recall_pct": 91.0,
+  "f1_score_pct": 95.29,
+  "confusion_matrix": {
+    "TP": 91,
+    "TN": 100,
+    "FP": 0,
+    "FN": 9
+  }
+}

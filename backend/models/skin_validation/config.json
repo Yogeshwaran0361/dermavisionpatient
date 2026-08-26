@@ -1,0 +1,12 @@
+{
+  "model_architecture": "MobileNetV3_Small",
+  "num_classes": 2,
+  "class_mapping": {
+    "0": "INVALID_IMAGE",
+    "1": "VALID_SKIN"
+  },
+  "input_size": [
+    224,
+    224
+  ]
+}

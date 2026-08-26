@@ -1,0 +1,46 @@
+﻿# Dependencies
+node_modules/
+**/node_modules/
+.pnp/
+.pnp.js
+
+# Environment Variables & Secrets
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+*.env
+*.pem
+*.key
+*.p12
+*.pfx
+serviceAccountKey.json
+firebase-service-account*.json
+
+# Python & Virtual Environments
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+ENV/
+env/
+.python311/
+
+# Build & Heavy Dataset Training Output
+dist/
+dist-ssr/
+build/
+*.egg-info/
+.eggs/
+scratch/
+skin_gate_training/
+
+# IDE & OS Files
+.DS_Store
+Thumbs.db
+.vscode/
+
+# Temporary Binaries
+cloudflared.exe
