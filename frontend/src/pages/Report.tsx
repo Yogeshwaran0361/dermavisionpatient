@@ -324,13 +324,7 @@ REPORT KNOWLEDGE ENTRY: ${localizedInfo.name}
       alert('Your scan report has been shared with Dr. Sarah Smith. You can now initiate a video call.');
     } catch (err) {
       console.error('Consultation booking error:', err);
-      alert('Failed to connect to Doctor Tele-Health queue.');
-    } finally {
-      setIsBooking(false);
-    }
-  };
-
-  const handleDownloadReport = async () => {
+      alert('Failed to c  const handleDownloadReport = async () => {
     const isTa = currentLang === 'ta';
     const isHi = currentLang === 'hi';
 
@@ -339,276 +333,199 @@ REPORT KNOWLEDGE ENTRY: ${localizedInfo.name}
       : (getLocalizedDiseaseInfo(canonicalResult.rawClass, currentLang).name || canonicalResult.exactDiseaseName);
 
     const activePatientName = userProfile?.name || user?.displayName || 'Registered Patient';
-
-    const reportSubText = isTa
-      ? `தோல் பரிசோதனை மருத்துவ அறிக்கை • நோயாளி: ${activePatientName}`
-      : isHi
-      ? `त्वचा स्क्रीनिंग क्लिनिकल रिपोर्ट • रोगी: ${activePatientName}`
-      : `Clinical Skin Screening Report • Patient: ${activePatientName}`;
-
-    const lblScanId = isTa ? 'ஸ்கேன் ஐடி:' : isHi ? 'स्कैन आईडी:' : 'Scan ID:';
-    const lblScanDate = isTa ? 'ஸ்கேன் நேரம்:' : isHi ? 'स्कैन का समय:' : 'Scan Date & Time:';
-    const lblModel = isTa ? 'AI மாதிரி:' : isHi ? 'एआई मॉडल:' : 'AI Model:';
-    const lblPrimary = isTa ? 'முதன்மை முடிவு:' : isHi ? 'प्राथमिक परिणाम:' : 'Primary Result:';
-    const lblConfidence = isTa ? 'நம்பகத்தன்மை புள்ளி:' : isHi ? 'आत्मविश्वास स्कोर:' : 'Confidence Score:';
-
-    const healthySecTitle = isTa ? 'இயல்பான / ஆரோக்கியமான தோல்கள்' : isHi ? 'सामान्य / स्वस्थ त्वचा' : 'NORMAL / HEALTHY SKIN';
-    const healthySecText1 = isTa ? '✓ இந்த மாதிரி மூலம் எந்த தோல் அசாதாரணமும் கண்டறியப்படவில்லை.' : isHi ? '✓ इस एआई स्क्रीनिंग मॉडल द्वारा कोई समर्थित त्वचा असामान्यता नहीं पाई गई।' : '✓ No supported skin abnormality was detected by the AI screening model.';
-    const healthySecText2 = isTa ? 'பதிவேற்றப்பட்ட படம் இயல்பான / ஆரோக்கியமான தோலாக வகைப்படுத்தப்பட்டுள்ளது.' : isHi ? 'आपकी अपलोड की गई छवि सामान्य/स्वस्थ त्वचा के रूप में वर्गीकृत की गई है।' : 'Your uploaded image appears consistent with normal/healthy skin based on this AI screening result.';
-
-    const prevSecTitle = isTa ? 'தடுப்பு தோல் பராமரிப்பு' : isHi ? 'நिवारक त्वचा देखभाल' : 'PREVENTIVE SKIN CARE';
-    const prevBullets = isTa ? `
-      <li>தோலை தினமும் சுத்தமாகவும் ஈரப்பதத்துடனும் வைத்திருக்கவும்.</li>
-      <li>அதிகப்படியான சூரிய ஒளி மற்றும் UV கதிர்வீச்சைத் தவிர்க்கவும்.</li>
-      <li>அகன்ற நிறமாலை சூரிய ஒளி தடுப்பான் (SPF 30+) பயன்படுத்தவும்.</li>
-      <li>தோலை எப்போதும் போதுமான ஈரப்பதத்துடன் வைத்திருக்கவும்.</li>
-      <li>தேவையற்ற தோல் சொறிவததைத் தவிர்க்கவும்.</li>
-      <li>புதிய அல்லது மாறும் மச்சங்கள் குறித்து தவறாமல் கண்காணிக்கவும்.</li>
-      <li>ஏதேனும் மாற்றம் ஏற்பட்டால் மருத்துவ நிபுணரை ஆலோசிக்கவும்.</li>
-    ` : isHi ? `
-      <li>त्वचा को रोजाना साफ और नमीयुक्त रखें।</li>
-      <li>अत्यधिक यूवी एक्सपोजर से त्वचा की रक्षा करें।</li>
-      <li>ब्रॉड-स्पेक्ट्रम सनस्क्रीन (SPF 30+) का उपयोग करें।</li>
-      <li>त्वचा को पर्याप्त रूप से नमीयुक्त रखें।</li>
-      <li>अनावश्यक खरोंच या जलन से बचें।</li>
-      <li>किसी भी बदलाव के लिए नियमित रूप से त्वचा की निगरानी करें।</li>
-      <li>यदि नया या बदलता हुआ घाव विकसित होता है तो पेशेवर मूल्यांकन लें।</li>
-    ` : `
-      <li>Maintain good skin hygiene and daily moisturization.</li>
-      <li>Protect skin from excessive UV exposure.</li>
-      <li>Use appropriate sun protection (SPF 30+).</li>
-      <li>Keep skin adequately moisturized.</li>
-      <li>Avoid unnecessary scratching or irritation.</li>
-      <li>Monitor your skin regularly for any changes.</li>
-      <li>Seek professional evaluation if a new or changing lesion develops.</li>
-    `;
-
-    const consultSecTitle = isTa ? 'எப்போது மருத்துவ கவனிப்பைப் பெற வேண்டும்' : isHi ? 'चिकित्सकीय सहायता कब लें' : 'WHEN TO SEEK PROFESSIONAL CARE';
-    const consultSecText = isTa ? 'புதிய, மாறும், வலி நிறைந்த அல்லது இரத்தப்போக்கு ஏற்படும் தோல் புள்ளிகள் இருந்தால் மருத்துவரை அணுகவும்.' : isHi ? 'यदि नया, बदलता, दर्दनाक, खून बह रहा या लगातार त्वचा का घाव विकसित होता है तो पेशेवर मूल्यांकन लें।' : 'Seek professional evaluation if a new, changing, painful, bleeding, or persistent skin lesion develops.';
-
-    const secOverview = isTa ? 'மருத்துவக் மேலோட்டம்' : isHi ? 'नैदानिक अवलोकन' : 'CLINICAL OVERVIEW';
-    const secSymptoms = isTa ? 'பொதுவான அறிகுறிகள்' : isHi ? 'सामान्य लक्षण' : 'COMMON CLINICAL SYMPTOMS';
-    const secCauses = isTa ? 'ஆபத்து காரணிகள் & காரணங்கள்' : isHi ? 'जोखिम कारक और कारण' : 'CAUSES & RISK FACTORS';
-    const secMgmt = isTa ? 'பராமரிப்பு வழிகாட்டுதல்' : isHi ? 'प्रबंधन एवं मार्गदर्शन' : 'MANAGEMENT & CARE GUIDANCE';
-    const secTreatment = isTa ? 'பொதுவான சிகிச்சை தகவல்' : isHi ? 'பொதுவான சிகிச்சை தகவல்' : 'GENERAL TREATMENT INFORMATION';
-    const secTreatmentText = isTa
-      ? 'பொதுவான மருத்துவ சிகிச்சை விருப்பங்கள் தகுதியான தோல் மருத்துவ நிபுணரின் முறையான நோயறிதலைப் பொறுத்தது.'
-      : isHi
-      ? 'सामान्य चिकित्सा उपचार विकल्प लाइसेंस प्राप्त त्वचा विशेषज्ञ द्वारा औपचारिक नैदानिक निदान पर सख्ती से निर्भर करते हैं।'
-      : 'General medical treatment options depend strictly on formal clinical diagnosis by a licensed dermatologist.';
-
-    const secWarning = isTa ? 'எச்சரிக்கை அறிகுறிகள் & ஆபத்து சமிகஞைகள்' : isHi ? 'चेतावनी के संकेत और लाल झंडे' : 'WARNING SIGNS & RED FLAGS';
-    const secSeekCare = isTa ? 'எப்போது மருத்துவ கவனிப்பைப் பெற வேண்டும்' : isHi ? 'चिकित்சकीय सहायता कब लें' : 'WHEN TO SEEK MEDICAL ATTENTION';
-
-    const top3SecTitle = isTa ? 'உயர்ந்த AI பரிசோதனை கணிப்புகள் (அதிகபட்சம் 3 ≥ 5%)' : isHi ? 'शीर्ष वैकल्पिक एआई भविष्यवाणियां (अधिकतम 3 ≥ 5%)' : 'Top Alternative AI Predictions (Max 3 ≥ 5%)';
-    const rxTitle = isTa ? 'மருத்துவர் வழங்கிய பரிந்துரை' : isHi ? 'डॉक्टर द्वारा जारी नुस्खा' : 'DOCTOR-ISSUED PRESCRIPTION';
-    const rxIssuedBy = isTa ? 'டாக்டர் சாரா ஸ்மித், MD வழங்கியது' : isHi ? 'डॉ. सारा स्मित, एमडी द्वारा जारी' : 'Issued by Dr. Sarah Smith, MD';
-
-    const disclaimerLabel = isTa ? 'AI பரிசோதனை மறுப்பு:' : isHi ? 'एआई स्क्रीनिंग अस्वीकरण:' : 'AI Screening Disclaimer:';
-    const disclaimerText = isTa
-      ? 'இந்த அறிக்கை AI பரிசோதனை மாதிரியால் உருவாக்கப்பட்டது மற்றும் இது மருத்துவ பரிந்துரை அல்லது உறுதிப்படுத்தப்பட்ட நோயறிதல் அல்ல.'
-      : isHi
-      ? 'यह रिपोर्ट एआई स्क्रीनिंग मॉडल द्वारा तैयार की गई है और यह कोई चिकित्सीय नुस्खा या पुष्टि की गई बीमारी नहीं है।'
-      : 'This report is generated by an AI screening model and is NOT a medical prescription or confirmed diagnosis. Consult a qualified dermatologist for clinical evaluation.';
-
-    const top3Html = canonicalResult.probabilities.length > 0
-      ? canonicalResult.probabilities
-          .map((item) => {
-            const locName = getLocalizedDiseaseInfo(item.class_name, currentLang).name || item.display_title;
-            return `
-              <div style="display:flex; justify-content:space-between; align-items:center; padding:8px 12px; border-bottom:1px solid #e2e8f0; font-size:11px; background:#fff;">
-                <span><strong>${locName}</strong> (${item.class_name.replace(/_/g, ' ')})</span>
-                <span style="color:#0284c7; font-weight:800; font-family:monospace;">${item.confidence_pct}%</span>
-              </div>
-            `;
-          })
-          .join('')
-      : `<div style="padding:10px; font-size:11px; color:#64748b;">${isTa ? '5% க்கும் அதிகமான பிற கணிப்புகள் எதுவும் இல்லை.' : isHi ? '5% से अधिक कोई अन्य भविष्यवाणी नहीं है।' : 'No significant alternative predictions above 5% reporting threshold.'}</div>`;
-
-    const htmlContent = `
-      <div style="font-family: 'Inter', system-ui, -apple-system, sans-serif; padding: 25px; color: #0f172a; background: #fff; line-height: 1.5; font-size: 12px;">
-        <div style="border-bottom: 3px solid #0284c7; padding-bottom: 12px; margin-bottom: 18px; display: flex; justify-content: space-between; align-items: flex-start;">
-          <div>
-            <div style="font-size: 22px; font-weight: 900; color: #0284c7;">DermaVision AI</div>
-            <div style="font-size: 11px; color: #64748b; text-transform: uppercase; font-weight: 700;">${reportSubText}</div>
-          </div>
-          <div style="display: inline-block; padding: 5px 14px; border-radius: 20px; font-size: 11px; font-weight: 800; text-transform: uppercase; ${localizedInfo.riskLevel === 'High' ? 'background: #ffe4e6; color: #be123c; border: 1px solid #f43f5e;' : localizedInfo.riskLevel === 'Moderate' ? 'background: #fef3c7; color: #b45309; border: 1px solid #f59e0b;' : 'background: #d1fae5; color: #047857; border: 1px solid #10b981;'}">
-            Risk: ${localizedInfo.riskLevel}
-          </div>
-        </div>
-
-        <div style="display: flex; gap: 15px; margin-bottom: 18px;">
-          ${canonicalResult.imageUrl ? `
-            <div style="width: 180px; height: 160px; border-radius: 12px; overflow: hidden; border: 1px solid #cbd5e1; flex-shrink: 0;">
-              <img src="${canonicalResult.imageUrl}" style="width: 100%; height: 100%; object-fit: cover;" crossOrigin="anonymous" />
-            </div>
-          ` : ''}
-          <div style="flex: 1; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 12px;">
-            <div style="display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 11px; border-bottom: 1px dashed #e2e8f0; padding-bottom: 4px;">
-              <span style="color: #64748b; font-weight: 600;">${lblScanId}</span>
-              <span style="font-weight: 800; font-family: monospace;">${canonicalResult.scanId}</span>
-            </div>
-            <div style="display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 11px; border-bottom: 1px dashed #e2e8f0; padding-bottom: 4px;">
-              <span style="color: #64748b; font-weight: 600;">${lblScanDate}</span>
-              <span style="font-weight: 700;">${scanDateFormatted}</span>
-            </div>
-            <div style="display: flex; justify-content: space-between; margin-bottom: 6px; font-size: 11px; border-bottom: 1px dashed #e2e8f0; padding-bottom: 4px;">
-              <span style="color: #64748b; font-weight: 600;">${lblPrimary}</span>
-              <span style="font-weight: 900; color: #0284c7;">${displayNameInReport}</span>
-            </div>
-            <div style="display: flex; justify-content: space-between; font-size: 11px;">
-              <span style="color: #64748b; font-weight: 600;">${lblConfidence}</span>
-              <span style="font-weight: 900; color: #059669;">${confidencePct}%</span>
-            </div>
-          </div>
-        </div>
-
-        ${canonicalResult.isNormal ? `
-          <div style="margin-bottom: 16px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px;">
-            <div style="font-size: 12px; font-weight: 800; text-transform: uppercase; color: #0284c7; margin-bottom: 8px; border-bottom: 2px solid #e2e8f0; padding-bottom: 4px;">${healthySecTitle}</div>
-            <p style="margin: 0 0 6px 0; font-weight: 700; color: #166534;">${healthySecText1}</p>
-            <p style="margin: 0; text-align: justify;">${healthySecText2}</p>
-          </div>
-          <div style="margin-bottom: 16px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px;">
-            <div style="font-size: 12px; font-weight: 800; text-transform: uppercase; color: #0284c7; margin-bottom: 8px; border-bottom: 2px solid #e2e8f0; padding-bottom: 4px;">${prevSecTitle}</div>
-            <ul>${prevBullets}</ul>
-          </div>
-          <div style="margin-bottom: 16px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px;">
-            <div style="font-size: 12px; font-weight: 800; text-transform: uppercase; color: #0284c7; margin-bottom: 8px; border-bottom: 2px solid #e2e8f0; padding-bottom: 4px;">${consultSecTitle}</div>
-            <p style="margin: 0; text-align: justify;">${consultSecText}</p>
-          </div>
-        ` : `
-          <div style="margin-bottom: 16px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px;">
-            <div style="font-size: 12px; font-weight: 800; text-transform: uppercase; color: #0284c7; margin-bottom: 8px; border-bottom: 2px solid #e2e8f0; padding-bottom: 4px;">${secOverview}</div>
-            <p style="margin: 0; font-size: 11.5px; text-align: justify;">${localizedInfo.description}</p>
-          </div>
-
-          <div style="margin-bottom: 16px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px;">
-            <div style="font-size: 12px; font-weight: 800; text-transform: uppercase; color: #0284c7; margin-bottom: 8px; border-bottom: 2px solid #e2e8f0; padding-bottom: 4px;">${secSymptoms}</div>
-            <ul>${localizedInfo.symptoms.map((s: string) => `<li>${s}</li>`).join('')}</ul>
-          </div>
-
-          <div style="margin-bottom: 16px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px;">
-            <div style="font-size: 12px; font-weight: 800; text-transform: uppercase; color: #0284c7; margin-bottom: 8px; border-bottom: 2px solid #e2e8f0; padding-bottom: 4px;">${secCauses}</div>
-            <ul>${localizedInfo.causes.map((c: string) => `<li>${c}</li>`).join('')}</ul>
-          </div>
-
-          <div style="margin-bottom: 16px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px;">
-            <div style="font-size: 12px; font-weight: 800; text-transform: uppercase; color: #0284c7; margin-bottom: 8px; border-bottom: 2px solid #e2e8f0; padding-bottom: 4px;">${secMgmt}</div>
-            <ul>${localizedInfo.precautions.map((p: string) => `<li>${p}</li>`).join('')}</ul>
-          </div>
-
-          <div style="margin-bottom: 16px; background: #fff1f2; border: 1px solid #fecdd3; border-radius: 12px; padding: 14px;">
-            <div style="font-size: 12px; font-weight: 800; text-transform: uppercase; color: #e11d48; margin-bottom: 8px; border-bottom: 2px solid #fecdd3; padding-bottom: 4px;">${secWarning}</div>
-            <ul>${localizedInfo.warningSigns.map((w: string) => `<li>${w}</li>`).join('')}</ul>
-          </div>
-
-          <div style="margin-bottom: 16px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px;">
-            <div style="font-size: 12px; font-weight: 800; text-transform: uppercase; color: #0284c7; margin-bottom: 8px; border-bottom: 2px solid #e2e8f0; padding-bottom: 4px;">${secSeekCare}</div>
-            <p style="margin: 0; font-size: 11.5px;">${localizedInfo.medicalAttention}</p>
-          </div>
-        `}
-
-        <div style="margin-bottom: 16px; background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 12px; padding: 14px;">
-          <div style="font-size: 12px; font-weight: 800; text-transform: uppercase; color: #0284c7; margin-bottom: 8px; border-bottom: 2px solid #e2e8f0; padding-bottom: 4px;">${top3SecTitle}</div>
-          ${top3Html}
-        </div>
-
-        ${consultationData?.prescriptionNote ? `
-          <div style="margin-bottom: 16px; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 12px; padding: 14px;">
-            <div style="font-size: 12px; font-weight: 800; text-transform: uppercase; color: #1e40af; margin-bottom: 8px;">${rxTitle}</div>
-            <p style="margin: 0; font-size: 12px; font-weight: bold; color: #1e3a8a;">${rxIssuedBy}</p>
-            <p style="margin: 4px 0 0 0; font-size: 11.5px;">${consultationData.prescriptionNote}</p>
-          </div>
-        ` : ''}
-
-        <div style="font-size: 10px; color: #64748b; text-align: center; margin-top: 25px; padding-top: 12px; border-top: 1px solid #e2e8f0;">
-          <strong>${disclaimerLabel}</strong> ${disclaimerText}
-        </div>
-      </div>
-    `;
-
     const pdfFilename = `DermaVision_${displayNameInReport.replace(/[^a-zA-Z0-9]/g, '_')}_Clinical_Report.pdf`;
 
-    // Create container attached for jsPDF html renderer
-    const element = document.createElement('div');
-    element.style.position = 'fixed';
-    element.style.left = '0';
-    element.style.top = '0';
-    element.style.width = '700px';
-    element.style.opacity = '0';
-    element.style.pointerEvents = 'none';
-    element.style.zIndex = '-9999';
-    element.style.background = '#ffffff';
-    element.innerHTML = htmlContent;
-    document.body.appendChild(element);
+    const doc = new jsPDF({
+      orientation: 'p',
+      unit: 'mm',
+      format: 'a4'
+    });
 
-    try {
-      const doc = new jsPDF({
-        orientation: 'p',
-        unit: 'mm',
-        format: 'a4'
-      });
+    let y = 15;
 
-      await doc.html(element, {
-        callback: (pdfDoc) => {
-          pdfDoc.save(pdfFilename);
-        },
-        x: 10,
-        y: 10,
-        width: 190,
-        windowWidth: 700
-      });
-    } catch (pdfErr) {
-      console.warn('[jsPDF HTML Rendering Notice, executing native vector PDF generator]', pdfErr);
-      const fallbackDoc = new jsPDF();
-      fallbackDoc.setFontSize(20);
-      fallbackDoc.setTextColor(2, 132, 199);
-      fallbackDoc.text('DermaVision AI Clinical Report', 15, 20);
+    // Header Banner (Blue Bar)
+    doc.setFillColor(2, 132, 199);
+    doc.rect(0, 0, 210, 16, 'F');
 
-      fallbackDoc.setFontSize(10);
-      fallbackDoc.setTextColor(100, 116, 139);
-      fallbackDoc.text(`Patient: ${activePatientName} | Date: ${scanDateFormatted}`, 15, 28);
-      fallbackDoc.text(`Scan ID: ${canonicalResult.scanId}`, 15, 34);
+    doc.setFontSize(14);
+    doc.setTextColor(255, 255, 255);
+    doc.setFont('helvetica', 'bold');
+    doc.text('DermaVision AI — Clinical Screening Report', 15, 11);
 
-      fallbackDoc.setLineWidth(0.5);
-      fallbackDoc.setDrawColor(2, 132, 199);
-      fallbackDoc.line(15, 38, 195, 38);
+    y = 26;
 
-      fallbackDoc.setFontSize(14);
-      fallbackDoc.setTextColor(15, 23, 42);
-      fallbackDoc.text(`Primary Diagnosis: ${displayNameInReport}`, 15, 48);
+    // Patient & Telemetry Info Box
+    doc.setFillColor(248, 250, 252);
+    doc.setDrawColor(226, 232, 240);
+    doc.roundedRect(15, y, 180, 28, 3, 3, 'FD');
 
-      fallbackDoc.setFontSize(11);
-      fallbackDoc.text(`Confidence Score: ${confidencePct}%`, 15, 56);
-      fallbackDoc.text(`Risk Assessment: ${localizedInfo.riskLevel}`, 15, 64);
+    doc.setFontSize(9);
+    doc.setTextColor(100, 116, 139);
+    doc.setFont('helvetica', 'bold');
+    doc.text('PATIENT NAME:', 20, y + 7);
+    doc.setTextColor(15, 23, 42);
+    doc.text(activePatientName, 55, y + 7);
 
-      fallbackDoc.setFontSize(12);
-      fallbackDoc.setTextColor(2, 132, 199);
-      fallbackDoc.text('Clinical Description:', 15, 76);
-      fallbackDoc.setFontSize(10);
-      fallbackDoc.setTextColor(51, 65, 85);
-      const splitDesc = fallbackDoc.splitTextToSize(localizedInfo.description || '', 180);
-      fallbackDoc.text(splitDesc, 15, 84);
+    doc.setTextColor(100, 116, 139);
+    doc.text('SCAN DATE & TIME:', 115, y + 7);
+    doc.setTextColor(15, 23, 42);
+    doc.text(scanDateFormatted, 150, y + 7);
 
-      fallbackDoc.setFontSize(12);
-      fallbackDoc.setTextColor(2, 132, 199);
-      fallbackDoc.text('Recommended Care Guidance:', 15, 120);
-      fallbackDoc.setFontSize(10);
-      fallbackDoc.setTextColor(51, 65, 85);
-      const splitCare = fallbackDoc.splitTextToSize(localizedInfo.medicalAttention || '', 180);
-      fallbackDoc.text(splitCare, 15, 128);
+    doc.setTextColor(100, 116, 139);
+    doc.text('SCAN RECORD ID:', 20, y + 15);
+    doc.setTextColor(15, 23, 42);
+    doc.text(canonicalResult.scanId, 55, y + 15);
 
-      fallbackDoc.setFontSize(8);
-      fallbackDoc.setTextColor(148, 163, 184);
-      fallbackDoc.text('AI Screening Disclaimer: Generated by DermaVision AI model. Not a certified medical prescription.', 15, 280);
+    doc.setTextColor(100, 116, 139);
+    doc.text('AI MODEL VERSION:', 115, y + 15);
+    doc.setTextColor(15, 23, 42);
+    doc.text('v2.4 Dual-Engine Classifier', 150, y + 15);
 
-      fallbackDoc.save(pdfFilename);
-    } finally {
-      if (document.body.contains(element)) {
-        document.body.removeChild(element);
+    doc.setTextColor(100, 116, 139);
+    doc.text('CONFIDENCE SCORE:', 20, y + 23);
+    doc.setTextColor(5, 150, 105);
+    doc.text(`${confidencePct}%`, 55, y + 23);
+
+    doc.setTextColor(100, 116, 139);
+    doc.text('RISK ASSESSMENT:', 115, y + 23);
+    if (localizedInfo.riskLevel === 'High') {
+      doc.setTextColor(225, 29, 72);
+    } else if (localizedInfo.riskLevel === 'Moderate') {
+      doc.setTextColor(180, 83, 9);
+    } else {
+      doc.setTextColor(22, 101, 52);
+    }
+    doc.text(localizedInfo.riskLevel.toUpperCase(), 150, y + 23);
+
+    y += 35;
+
+    // Primary Diagnosis Header Box
+    doc.setFillColor(238, 242, 255);
+    doc.setDrawColor(199, 210, 254);
+    doc.roundedRect(15, y, 180, 16, 3, 3, 'FD');
+
+    doc.setFontSize(10);
+    doc.setTextColor(67, 56, 202);
+    doc.setFont('helvetica', 'bold');
+    doc.text('PRIMARY AI DIAGNOSIS:', 20, y + 10);
+
+    doc.setFontSize(11);
+    doc.setTextColor(2, 132, 199);
+    const splitTitle = doc.splitTextToSize(displayNameInReport, 110);
+    doc.text(splitTitle, 72, y + 10);
+
+    y += 24;
+
+    // Section Helper
+    const addSection = (title: string, contentLines: string[], isWarning = false) => {
+      if (y > 250) {
+        doc.addPage();
+        y = 20;
+      }
+
+      doc.setFontSize(10);
+      doc.setFont('helvetica', 'bold');
+      if (isWarning) {
+        doc.setTextColor(225, 29, 72);
+      } else {
+        doc.setTextColor(2, 132, 199);
+      }
+      doc.text(title, 15, y);
+      y += 4;
+
+      doc.setLineWidth(0.3);
+      doc.setDrawColor(isWarning ? 254 : 226, isWarning ? 205 : 232, isWarning ? 211 : 240);
+      doc.line(15, y, 195, y);
+      y += 6;
+
+      doc.setFontSize(9);
+      doc.setFont('helvetica', 'normal');
+      doc.setTextColor(51, 65, 85);
+
+      for (const line of contentLines) {
+        const splitText = doc.splitTextToSize(line, 175);
+        for (const subLine of splitText) {
+          if (y > 275) {
+            doc.addPage();
+            y = 20;
+          }
+          doc.text(subLine, 18, y);
+          y += 5;
+        }
+      }
+      y += 4;
+    };
+
+    if (canonicalResult.isNormal) {
+      addSection('HEALTHY / NORMAL SKIN SCREENING', [
+        '✓ No supported dermatological abnormality was detected by the AI screening model.',
+        'Your uploaded image appears consistent with normal/healthy skin features.'
+      ]);
+
+      addSection('PREVENTIVE SKIN CARE GUIDANCE', [
+        '• Maintain daily skin hygiene and adequate moisturization.',
+        '• Use broad-spectrum sun protection (SPF 30+) during direct sun exposure.',
+        '• Avoid unnecessary skin scratching or chemical irritation.',
+        '• Monitor your skin regularly for any changes or new spots.'
+      ]);
+
+      addSection('WHEN TO SEEK PROFESSIONAL CARE', [
+        'Seek professional dermatologist evaluation if a new, changing, painful, or bleeding lesion develops.'
+      ]);
+    } else {
+      if (localizedInfo.description) {
+        addSection('CLINICAL OVERVIEW & DESCRIPTION', [localizedInfo.description]);
+      }
+
+      if (localizedInfo.symptoms && localizedInfo.symptoms.length > 0) {
+        addSection('COMMON CLINICAL SYMPTOMS', localizedInfo.symptoms.map(s => `• ${s}`));
+      }
+
+      if (localizedInfo.causes && localizedInfo.causes.length > 0) {
+        addSection('RISK FACTORS & CAUSES', localizedInfo.causes.map(c => `• ${c}`));
+      }
+
+      if (localizedInfo.precautions && localizedInfo.precautions.length > 0) {
+        addSection('MANAGEMENT & CARE GUIDANCE', localizedInfo.precautions.map(p => `• ${p}`));
+      }
+
+      if (localizedInfo.warningSigns && localizedInfo.warningSigns.length > 0) {
+        addSection('WARNING SIGNS & RED FLAGS', localizedInfo.warningSigns.map(w => `• ${w}`), true);
+      }
+
+      if (localizedInfo.medicalAttention) {
+        addSection('WHEN TO SEEK MEDICAL ATTENTION', [localizedInfo.medicalAttention]);
       }
     }
+
+    // Top Alternative Predictions
+    if (canonicalResult.probabilities.length > 0) {
+      const topLines = canonicalResult.probabilities.map(p => {
+        const loc = getLocalizedDiseaseInfo(p.class_name, currentLang).name || p.display_title;
+        return `• ${loc} (${p.class_name.replace(/_/g, ' ')}): ${p.confidence_pct}%`;
+      });
+      addSection('TOP ALTERNATIVE AI PREDICTIONS (≥ 5%)', topLines);
+    }
+
+    // Prescription Note if present
+    if (consultationData?.prescriptionNote) {
+      addSection('DOCTOR PRESCRIPTION & NOTES (Dr. Sarah Smith, MD)', [consultationData.prescriptionNote]);
+    }
+
+    // Footer Disclaimer
+    if (y > 265) {
+      doc.addPage();
+      y = 20;
+    }
+    doc.setFontSize(8);
+    doc.setTextColor(148, 163, 184);
+    doc.setFont('helvetica', 'italic');
+    const disclaimer = 'AI Screening Disclaimer: This report is generated by an AI screening model and is NOT a medical prescription or confirmed diagnosis. Consult a qualified dermatologist for clinical evaluation.';
+    const splitDisc = doc.splitTextToSize(disclaimer, 180);
+    doc.text(splitDisc, 15, y + 6);
+
+    // Save PDF directly to Downloads folder
+    doc.save(pdfFilename);
   };
 
   const handleToggleReportVoice = () => {
