@@ -324,7 +324,13 @@ REPORT KNOWLEDGE ENTRY: ${localizedInfo.name}
       alert('Your scan report has been shared with Dr. Sarah Smith. You can now initiate a video call.');
     } catch (err) {
       console.error('Consultation booking error:', err);
-      alert('Failed to c  const handleDownloadReport = async () => {
+      alert('Failed to connect to Doctor Tele-Health queue.');
+    } finally {
+      setIsBooking(false);
+    }
+  };
+
+  const handleDownloadReport = async () => {
     const isTa = currentLang === 'ta';
     const isHi = currentLang === 'hi';
 
